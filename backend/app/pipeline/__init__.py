@@ -5,3 +5,4 @@
 #                 each with its codon index; mixed bases kept as options
 #   3. align      protein vs HXB2 PR+RT: semi-global DP, BLOSUM62, affine gaps;
 #                 one column per RT position (blosum62.py holds the matrix)
+#   4. qc         can the result be trusted: identity, frameshift, coverage, stops

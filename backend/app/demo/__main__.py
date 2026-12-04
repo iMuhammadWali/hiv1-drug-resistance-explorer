@@ -13,7 +13,7 @@ from pathlib import Path
 
 from rich.panel import Panel
 
-from app.demo import align, translate, validate
+from app.demo import align, qc, translate, validate
 from app.demo.style import console
 from app.pipeline.fasta import FastaError
 
@@ -21,6 +21,7 @@ STEPS = {
     "validate": validate.run,
     "translate": translate.run,
     "align": align.run,
+    "qc": qc.run,
 }
 
 TOYS = {

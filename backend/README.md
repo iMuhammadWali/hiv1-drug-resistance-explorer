@@ -37,6 +37,7 @@ FASTA text
 | 1. Validate | `app/pipeline/fasta.py` | `python -m app.demo validate <fasta>` |
 | 2. Translate | `app/pipeline/translate.py` | `python -m app.demo translate <fasta>` |
 | 3. Align | `app/pipeline/align.py` | `python -m app.demo align <fasta>` or `align --toy` |
+| 4. QC | `app/pipeline/qc.py` | `python -m app.demo qc <fasta>` |
 
 ## Layout
 
