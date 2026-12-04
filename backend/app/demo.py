@@ -16,6 +16,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from app.fasta import MIXED, FastaError, parse_fasta
+from app.translate import translate
 
 # Piped output on Windows defaults to cp1252, which cannot encode box glyphs.
 if hasattr(sys.stdout, "reconfigure"):
@@ -61,8 +62,69 @@ def demo_validate(text: str) -> None:
     console.print(f"[dim]first 60 nt[/]  {_coloured(parsed.sequence[:60])}")
 
 
+def _protein_line(codons) -> str:
+    out = []
+    for c in codons:
+        if c.is_mixture:
+            out.append(f"[bold magenta]{c.letter}[/]")
+        elif c.letter == "*":
+            out.append("[bold red]*[/]")
+        else:
+            out.append(c.letter)
+    return "".join(out)
+
+
+def demo_translate(text: str) -> None:
+    parsed = parse_fasta(text)
+    frames = [translate(parsed.sequence, frame) for frame in (0, 1, 2)]
+    t = frames[0]
+
+    console.print(Panel.fit(
+        f"[bold]id[/]        {parsed.id}\n"
+        f"[bold]length[/]    {parsed.length_nt:,} nt\n"
+        f"[bold]frame[/]     0\n"
+        f"[bold]codons[/]    {len(t.codons)}\n"
+        f"[bold]leftover[/]  {len(t.trailing)} nt after the last full codon",
+        title="[green]translated[/]",
+        border_style="green",
+    ))
+
+    table = Table(title="Stop codons per reading frame")
+    table.add_column("Frame", justify="right")
+    table.add_column("Codons", justify="right")
+    table.add_column("Stops", justify="right")
+    for f in frames:
+        style = "green" if not f.stops else "red"
+        table.add_row(str(f.frame), str(len(f.codons)), f"[{style}]{len(f.stops)}[/]")
+    console.print(table)
+
+    console.print("[bold]Protein, frame 0[/]  [dim](X = mixture, * = stop)[/]")
+    for start in range(0, len(t.codons), 60):
+        chunk = t.codons[start:start + 60]
+        console.print(f"[dim]{chunk[0].number:>4}[/]  {_protein_line(chunk)}")
+
+    mixed = [c for c in t.codons if c.has_mixed_base]
+    if mixed:
+        table = Table(title="Codons with a mixed base")
+        table.add_column("Codon", justify="right")
+        table.add_column("nt", justify="right")
+        table.add_column("Bases")
+        table.add_column("Codes for")
+        table.add_column("")
+        for c in mixed:
+            kind = "[bold magenta]mixture[/]" if c.is_mixture else "[dim]silent[/]"
+            table.add_row(str(c.number), str(c.nt_index + 1), _coloured(c.bases), " / ".join(c.aas), kind)
+        console.print(table)
+
+    console.print(
+        "[dim]Codon numbers count from the start of the input. "
+        "They become RT positions only after alignment.[/]"
+    )
+
+
 STEPS = {
     "validate": demo_validate,
+    "translate": demo_translate,
 }
 
 
