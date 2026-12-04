@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.fasta import FastaError, ParsedFasta, parse_fasta
+from app.pipeline.fasta import FastaError, ParsedFasta, parse_fasta
 
 GOOD = "ACGT" * 75  # 300 nt, exactly the minimum
 

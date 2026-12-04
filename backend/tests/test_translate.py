@@ -1,18 +1,10 @@
 # Step 2: translation.
 
 from collections import Counter
-from pathlib import Path
 
 import pytest
 
-from app.fasta import parse_fasta
-from app.translate import CODON_TABLE, translate, translate_codon
-
-SAMPLES = Path(__file__).resolve().parent.parent / "samples" / "stanford"
-
-
-def sample(accession: str) -> str:
-    return parse_fasta((SAMPLES / f"{accession}.fasta").read_text(encoding="utf-8")).sequence
+from app.pipeline.translate import CODON_TABLE, translate, translate_codon
 
 
 # ---- genetic code ------------------------------------------------------------
@@ -104,20 +96,20 @@ def test_bad_frame():
 
 # ---- real Stanford sequences ------------------------------------------------
 
-def test_full_length_rt_subtype_c():
-    t = translate(sample("U46016"))
+def test_full_length_rt_subtype_c(stanford):
+    t = translate(stanford("U46016"))
     assert len(t.codons) == 560 and t.trailing == ""
     assert t.protein.startswith("PISPIETV") and t.protein.endswith("KVL")
     assert t.stops == ()
 
 
 @pytest.mark.parametrize("accession", ["AF013426", "AF047283", "AF088087", "AF088093", "AF090532"])
-def test_real_samples_have_no_stops_in_frame_0(accession):
-    assert translate(sample(accession)).stops == ()
+def test_real_samples_have_no_stops_in_frame_0(stanford, accession):
+    assert translate(stanford(accession)).stops == ()
 
 
-def test_real_mixtures_are_not_collapsed():
-    t = translate(sample("AF088093"))
+def test_real_mixtures_are_not_collapsed(stanford):
+    t = translate(stanford("AF088093"))
     mixtures = {c.number: (c.bases, c.aas) for c in t.mixtures}
     assert mixtures[20] == ("ARA", ("K", "R"))
     assert mixtures[179] == ("RTY", ("I", "V"))

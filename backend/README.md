@@ -1,6 +1,7 @@
 # Backend
 
-Python / FastAPI service for the HIV-1 Drug Resistance Explorer. Not written yet.
+Python / FastAPI service for the HIV-1 Drug Resistance Explorer. In progress:
+the pipeline is built one module per step (see [Progress](#progress)).
 The frontend in `../frontend` is finished and only needs this one endpoint.
 
 ## `POST /analyze`
@@ -21,12 +22,43 @@ Failure (`4xx`): `{ "detail": "<message a person can read>" }`. The UI shows it 
 ```
 FASTA text
   -> validate (one record with a header, DNA only, mixed bases flagged up to 5%,
-               300-10,000 nt; full rules at the top of app/fasta.py)
+               300-10,000 nt; full rules at the top of app/pipeline/fasta.py)
   -> align to the HXB2 RT reference
   -> trim the protease overhang, keep RT codons
   -> translate and compare with the reference protein  -> mutations
   -> score each drug from the rule set                  -> drugs
   -> JSON
+```
+
+## Progress
+
+| Step | Module | Demo |
+|---|---|---|
+| 1. Validate | `app/pipeline/fasta.py` | `python -m app.demo validate <fasta>` |
+| 2. Translate | `app/pipeline/translate.py` | `python -m app.demo translate <fasta>` |
+
+## Layout
+
+```
+backend/
+├── app/
+│   ├── pipeline/      pure analysis steps, one module each, no I/O
+│   └── demo/          CLI that prints each step in colour (rich)
+├── samples/
+│   ├── stanford/      real Stanford HIVdb sequences, unchanged
+│   └── altered/       real sequences changed to trigger one error each
+└── tests/             pytest, one file per pipeline module
+```
+
+## Setup and run
+
+From `backend/` (Windows shown; on macOS/Linux use `.venv/bin/python`):
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pytest
+.venv\Scripts\python -m app.demo translate samples/stanford/AF088093.fasta
 ```
 
 ## Notes
