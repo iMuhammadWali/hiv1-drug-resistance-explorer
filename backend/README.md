@@ -20,7 +20,8 @@ Failure (`4xx`): `{ "detail": "<message a person can read>" }`. The UI shows it 
 
 ```
 FASTA text
-  -> validate (one record, ACGT only, reject mixed bases, at least 300 nt)
+  -> validate (one record with a header, DNA only, mixed bases flagged up to 5%,
+               300-10,000 nt; full rules at the top of app/fasta.py)
   -> align to the HXB2 RT reference
   -> trim the protease overhang, keep RT codons
   -> translate and compare with the reference protein  -> mutations
