@@ -1,0 +1,39 @@
+/* Sequence window. Monospace is earned here, and only for the bases. */
+
+.seq-svg {
+  display: block;
+  overflow: visible;
+}
+
+.seq-base {
+  font-family: ui-monospace, 'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 13px;
+  text-transform: uppercase;
+  fill: var(--color-text-primary);
+}
+.seq-base-hit {
+  font-weight: 700;
+  fill: var(--plate-wash-on-5);
+}
+
+/* Ruler numbers and mutation labels: the theme's tabular sans, not mono. */
+.seq-num,
+.seq-tag {
+  font-family: var(--font-family-code);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+  font-size: 12px;
+}
+.seq-num {
+  fill: var(--color-text-secondary);
+}
+.seq-tag {
+  /* 11px, not 12: at 12px "M184V" ends flush against the "185" tick label. */
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-text-accent);
+}
+.seq-tickmark {
+  stroke: var(--color-border-control);
+  stroke-width: 1;
+}
