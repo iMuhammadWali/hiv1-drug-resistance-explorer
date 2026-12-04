@@ -1,0 +1,11 @@
+/* Scale the 1184px plate to fit narrower windows. See ExplorerPage. */
+.plate-page {
+  zoom: var(--plate-zoom, 1);
+}
+
+/* The paste box is a textarea only so newlines survive a paste. It should look
+   like the one-line field it stands in for. */
+.plate-toolbar textarea {
+  resize: none;
+  overflow: hidden;
+}

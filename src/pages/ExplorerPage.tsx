@@ -1,0 +1,171 @@
+/**
+ * The single-screen explorer, divided by hairlines and whitespace only.
+ *
+ *   header band -> toolbar -> rule -> FIG. 1 line ->
+ *   [ figure 740 | rule | results table 444 ] -> rule ->
+ *   sequence window -> rule -> footer
+ *
+ * The page owns `highlightedId`. The figure and the results table are one
+ * structure: hovering a row lights its node and the reverse, so both get the
+ * same id and the same setter. Ids are defined in `domain/graph.ts`.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { Divider } from "@astryxdesign/core/Divider";
+import {
+  HStack,
+  Layout,
+  LayoutContent,
+  VStack,
+} from "@astryxdesign/core/Layout";
+import { Text } from "@astryxdesign/core/Text";
+
+import { Footer } from "../components/Footer";
+import { HeaderBand } from "../components/HeaderBand";
+import { NetworkFigure } from "../components/NetworkFigure";
+import { ResultsTable } from "../components/ResultsTable";
+import { SequenceStrip } from "../components/SequenceStrip";
+import { Toolbar } from "../components/Toolbar";
+import "../page.css";
+import { analyze, AnalyzeError } from "../api/analyze";
+import { demoResponse } from "../data/demo-response";
+import type { AnalysisResponse } from "../domain/types";
+
+export function ExplorerPage({
+  initial = demoResponse,
+}: {
+  initial?: AnalysisResponse;
+}) {
+  const [data, setData] = useState<AnalysisResponse>(initial);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+  const [rowOrder, setRowOrder] = useState<string[] | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // The plate is designed at 1184px: the figure is 740 and the table 443, and
+  // the nodes only line up with the table rows while neither column shrinks.
+  // Below that width, scale the whole plate down instead of letting the
+  // columns squeeze (which wraps the level text and pushes rows off their
+  // nodes). Projectors are often 1024 wide.
+  useEffect(() => {
+    const fit = () => {
+      const zoom = Math.max(0.5, Math.min(1, (window.innerWidth - 32) / 1184));
+      document.documentElement.style.setProperty("--plate-zoom", String(zoom));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
+  // Only the newest request may write results. Pressing Analyze twice, or
+  // choosing a file mid-request, must never let a slow old reply win.
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
+
+  const runAnalysis = useCallback(async (fasta: string) => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const result = await analyze(fasta, controller.signal);
+      if (controller.signal.aborted) return;
+      setData(result);
+      setRowOrder(null); // a new result starts in its own default order
+      setHighlightedId(null);
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      setError(
+        e instanceof AnalyzeError
+          ? e.message
+          : "Something went wrong while analysing the sequence.",
+      );
+    } finally {
+      if (!controller.signal.aborted) setIsLoading(false);
+    }
+  }, []);
+
+  // The PDF report is the browser's own print of this page, restyled for paper
+  // by the @media print rules in print.css. No server round trip.
+  const downloadReport = useCallback(() => {
+    const previous = document.title;
+    document.title = `HIV-1 resistance report - ${data.sample.id}`;
+    window.addEventListener(
+      "afterprint",
+      () => {
+        document.title = previous;
+      },
+      { once: true },
+    );
+    window.print();
+  }, [data.sample.id]);
+
+  // The table can re-emit an identical order on every render; keep state still
+  // unless the order actually changed.
+  const handleOrderChange = useCallback((ids: string[]) => {
+    setRowOrder((prev) =>
+      prev && prev.length === ids.length && prev.every((id, i) => id === ids[i])
+        ? prev
+        : ids,
+    );
+  }, []);
+
+  return (
+    <Layout height="fill">
+      <LayoutContent role="main" padding={0}>
+        <HStack hAlign="center" paddingInline={4} paddingBlock={6}>
+          <VStack width="100%" maxWidth={1184} gap={0} className="plate-page">
+            <HeaderBand data={data} />
+            <Toolbar
+              isLoading={isLoading}
+              error={error}
+              onAnalyze={runAnalysis}
+              onEdit={() => setError(null)}
+              onDownloadReport={downloadReport}
+            />
+
+            {/* FIG. 1 caption sits above the figure. */}
+            <HStack gap={3} vAlign="center" paddingBlock={4}>
+              <Text weight="bold" type="label">
+                FIG. 1
+              </Text>
+              <Text>
+                <em>
+                  Mutation–drug network for {data.sample.id}. Wash depth gives
+                  resistance level; names are in the key.
+                </em>
+              </Text>
+            </HStack>
+            <Divider />
+
+            <HStack gap={0} vAlign="stretch">
+              <VStack width={740}>
+                <NetworkFigure
+                  data={data}
+                  highlightedId={highlightedId}
+                  onHighlight={setHighlightedId}
+                  rowOrder={rowOrder}
+                />
+              </VStack>
+              <Divider orientation="vertical" />
+              <VStack width={443}>
+                <ResultsTable
+                  data={data}
+                  highlightedId={highlightedId}
+                  onHighlight={setHighlightedId}
+                  onOrderChange={handleOrderChange}
+                />
+              </VStack>
+            </HStack>
+
+            <Divider />
+            <SequenceStrip data={data} />
+            <Divider />
+            <Footer data={data} />
+          </VStack>
+        </HStack>
+      </LayoutContent>
+    </Layout>
+  );
+}
