@@ -63,21 +63,25 @@ def test_bad_codon(codon):
 
 # ---- whole sequences -----------------------------------------------------------
 
-def test_translate_frames_and_leftovers():
-    seq = "GATGGTGTAA"  # 10 nt
-    f0 = translate(seq, 0)
-    assert f0.protein == "DGV" and f0.leading == "" and f0.trailing == "A"
-    f1 = translate(seq, 1)
-    assert f1.protein == "MV*" and f1.leading == "G" and f1.trailing == ""
-    assert f1.stops == (3,)
-    f2 = translate(seq, 2)
-    assert f2.protein == "WC" and f2.leading == "GA" and f2.trailing == "AA"
+def test_frame_with_fewest_stops_wins():
+    # frame 0: TAA TAA ATG -> 2 stops; frame 1: AAT AAA TG -> 0; frame 2: ATA AAT G -> 0
+    t = translate("TAATAAATG")
+    assert t.stops_per_frame == (2, 0, 0)
+    assert t.frame == 1  # first of the tied best frames
+    assert t.protein == "NK" and t.leading == "T" and t.trailing == "TG"
 
 
-def test_codon_positions_point_into_the_input():
-    t = translate("GATGGTGTAA", 1)
-    assert [(c.number, c.nt_index, c.bases) for c in t.codons] == [
-        (1, 1, "ATG"), (2, 4, "GTG"), (3, 7, "TAA"),
+def test_frame_0_wins_ties():
+    # GAT GGT GTA A: 0 stops; frame 1 has TAA; frame 2 has none either.
+    t = translate("GATGGTGTAA")
+    assert t.stops_per_frame == (0, 1, 0)
+    assert t.frame == 0 and t.protein == "DGV" and t.trailing == "A"
+
+
+def test_codon_index_kept_for_every_amino_acid():
+    t = translate("TAATAAATG")
+    assert [(c.number, c.nt_index, c.bases, c.letter) for c in t.codons] == [
+        (1, 1, "AAT", "N"), (2, 4, "AAA", "K"),
     ]
 
 
@@ -87,11 +91,6 @@ def test_mixture_is_kept_and_shown_as_x():
     assert t.protein == "MXL"
     assert [c.number for c in t.mixtures] == [2]
     assert [c.number for c in t.codons if c.has_mixed_base] == [2, 3]
-
-
-def test_bad_frame():
-    with pytest.raises(ValueError):
-        translate("ATG", 3)
 
 
 # ---- real Stanford sequences ------------------------------------------------
@@ -104,8 +103,22 @@ def test_full_length_rt_subtype_c(stanford):
 
 
 @pytest.mark.parametrize("accession", ["AF013426", "AF047283", "AF088087", "AF088093", "AF090532"])
-def test_real_samples_have_no_stops_in_frame_0(stanford, accession):
-    assert translate(stanford(accession)).stops == ()
+def test_real_samples_translate_in_frame_0_without_stops(stanford, accession):
+    t = translate(stanford(accession))
+    assert t.frame == 0 and t.stops == ()
+
+
+# Shift a real sequence by 1 or 2 bases: the same protein must come back,
+# found in the shifted frame, with codon indexes pointing at the new offsets.
+@pytest.mark.parametrize("prefix", ["A", "GC"])
+def test_shifted_real_sample_finds_its_frame(stanford, prefix):
+    seq = stanford("AF047283")
+    plain, shifted = translate(seq), translate(prefix + seq)
+    assert shifted.frame == len(prefix)
+    assert shifted.leading == prefix
+    assert shifted.protein == plain.protein
+    assert shifted.codons[0].nt_index == len(prefix)
+    assert shifted.codons[-1].nt_index == plain.codons[-1].nt_index + len(prefix)
 
 
 def test_real_mixtures_are_not_collapsed(stanford):

@@ -1,7 +1,12 @@
 # Step 2: translate nucleotides to amino acids.
 #
-# Input is a validated sequence (ACGT plus IUPAC mixed bases). The reading
-# frame is a parameter: alignment decides it later, this module never guesses.
+# Input is a validated sequence (ACGT plus IUPAC mixed bases). The whole
+# sequence is translated in its best reading frame: the one with the fewest
+# certain stop codons, frame 0 winning ties. Every amino acid keeps the index
+# of the codon it came from.
+#
+# Indels are not handled here. A frameshift mid-sequence will show up as stop
+# codons after it; detecting that is the QC step's job, after alignment.
 #
 # A codon with a mixed base can code for more than one amino acid. Every
 # possibility is kept, e.g. RTG -> ('M', 'V'). Choosing how to report a
@@ -71,11 +76,14 @@ class Codon:
 
 @dataclass(frozen=True)
 class Translation:
+    # The reading frame that was chosen: 0, 1 or 2 bases skipped at the start.
     frame: int
     codons: tuple[Codon, ...]
     # Bases before the frame starts, and bases after the last full codon.
     leading: str
     trailing: str
+    # Certain stop codons in frames 0, 1 and 2; the chosen frame has the fewest.
+    stops_per_frame: tuple[int, int, int]
 
     # One letter per codon, X for mixtures. For display only.
     @property
@@ -92,13 +100,9 @@ class Translation:
         return tuple(c for c in self.codons if c.is_mixture)
 
 
-# Translate a sequence in reading frame 0, 1 or 2.
-def translate(sequence: str, frame: int = 0) -> Translation:
-    if frame not in (0, 1, 2):
-        raise ValueError(f"Frame must be 0, 1 or 2, got {frame}.")
-    sequence = sequence.upper()
+def _codons(sequence: str, frame: int) -> tuple[Codon, ...]:
     end = frame + (len(sequence) - frame) // 3 * 3
-    codons = tuple(
+    return tuple(
         Codon(
             number=n,
             nt_index=i,
@@ -107,9 +111,24 @@ def translate(sequence: str, frame: int = 0) -> Translation:
         )
         for n, i in enumerate(range(frame, end, 3), start=1)
     )
+
+
+def _stop_count(codons: tuple[Codon, ...]) -> int:
+    return sum(c.aas == (STOP,) for c in codons)
+
+
+# Translate the whole sequence in its best reading frame.
+def translate(sequence: str) -> Translation:
+    sequence = sequence.upper()
+    frames = [_codons(sequence, frame) for frame in (0, 1, 2)]
+    stops = tuple(_stop_count(codons) for codons in frames)
+    frame = stops.index(min(stops))  # first minimum, so frame 0 wins ties
+    codons = frames[frame]
+    end = frame + len(codons) * 3
     return Translation(
         frame=frame,
         codons=codons,
         leading=sequence[:frame],
         trailing=sequence[end:],
+        stops_per_frame=stops,
     )

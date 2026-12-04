@@ -26,13 +26,12 @@ def _protein(codons: tuple[Codon, ...]) -> str:
 
 def run(text: str) -> None:
     parsed = parse_fasta(text)
-    frames = [translate(parsed.sequence, frame) for frame in (0, 1, 2)]
-    t = frames[0]
+    t = translate(parsed.sequence)
 
     console.print(Panel.fit(
         f"[bold]id[/]        {parsed.id}\n"
         f"[bold]length[/]    {parsed.length_nt:,} nt\n"
-        f"[bold]frame[/]     0\n"
+        f"[bold]frame[/]     {t.frame}  [dim]({len(t.leading)} nt skipped at the start)[/]\n"
         f"[bold]codons[/]    {len(t.codons)}\n"
         f"[bold]leftover[/]  {len(t.trailing)} nt after the last full codon",
         title="[green]translated[/]",
@@ -41,14 +40,15 @@ def run(text: str) -> None:
 
     table = Table(title="Stop codons per reading frame")
     table.add_column("Frame", justify="right")
-    table.add_column("Codons", justify="right")
     table.add_column("Stops", justify="right")
-    for f in frames:
-        style = "green" if not f.stops else "red"
-        table.add_row(str(f.frame), str(len(f.codons)), f"[{style}]{len(f.stops)}[/]")
+    table.add_column("")
+    for frame, stops in enumerate(t.stops_per_frame):
+        style = "green" if not stops else "red"
+        chosen = "[bold green]chosen[/]" if frame == t.frame else ""
+        table.add_row(str(frame), f"[{style}]{stops}[/]", chosen)
     console.print(table)
 
-    console.print("[bold]Protein, frame 0[/]  [dim](X = mixture, * = stop)[/]")
+    console.print(f"[bold]Protein, frame {t.frame}[/]  [dim](X = mixture, * = stop)[/]")
     for start in range(0, len(t.codons), LINE):
         chunk = t.codons[start:start + LINE]
         console.print(f"[dim]{chunk[0].number:>4}[/]  {_protein(chunk)}")
