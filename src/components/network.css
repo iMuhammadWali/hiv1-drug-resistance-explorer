@@ -1,0 +1,167 @@
+/*
+ * The plate figure, its wash legend and the results table beside it.
+ * Colour comes only from theme variables; wash fills are `--plate-wash-*`.
+ * One authored motion: neighbours of the highlighted node stay put while the
+ * rest fade back. Opacity only.
+ *
+ * Geometry: figure and table share one 48px row pitch (ROW_PITCH in
+ * domain/graph.ts) under a 40px header (HEADER_HEIGHT).
+ */
+
+.plate-figure {
+  position: relative;
+}
+
+.plate-net {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.plate-net .fade,
+.plate-results td {
+  transition: opacity 180ms var(--ease-move);
+}
+
+.plate-net [data-dim='true'] {
+  opacity: 0.16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate-net .fade,
+  .plate-results td {
+    transition: none;
+  }
+}
+
+/* Edges. Contribution edges take their stroke from the drug they point at. */
+.plate-net .edge {
+  fill: none;
+  stroke-linecap: butt;
+}
+.plate-net .edge-contains {
+  stroke: var(--color-text-primary);
+  stroke-width: 1;
+}
+.plate-net .leader {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+/* Nodes */
+.plate-net .node {
+  cursor: default;
+  outline: none;
+}
+.plate-net .node-disc {
+  stroke: var(--color-text-primary);
+  stroke-width: 1.25;
+}
+.plate-net .node-rt .node-disc,
+.plate-net .node-mutation .node-disc {
+  fill: var(--color-background-body);
+}
+.plate-net .node-rt .node-number,
+.plate-net .node-mutation .node-number {
+  fill: var(--color-text-primary);
+}
+.plate-net .node-hit {
+  fill: transparent;
+}
+.plate-net .node-number {
+  font-family: var(--font-family-code);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.plate-net .node-ring {
+  fill: none;
+  stroke: none;
+}
+.plate-net .node:focus-visible .node-ring,
+.plate-net .node[data-active='true'] .node-ring {
+  stroke: var(--focus-outline-color);
+  stroke-width: var(--focus-outline-width);
+}
+
+/* Wash legend, bottom-left of the figure area. */
+.plate-legend {
+  position: absolute;
+  left: 0;
+  top: 224px;
+  pointer-events: none;
+}
+.plate-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.plate-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 22px;
+}
+.plate-legend-swatch {
+  box-sizing: border-box;
+  width: 28px;
+  height: 22px;
+  border: 1px solid var(--color-border);
+}
+.plate-legend-swatch[data-step='1'] { background: var(--plate-wash-1); }
+.plate-legend-swatch[data-step='2'] { background: var(--plate-wash-2); }
+.plate-legend-swatch[data-step='3'] { background: var(--plate-wash-3); }
+.plate-legend-swatch[data-step='4'] { background: var(--plate-wash-4); }
+.plate-legend-swatch[data-step='5'] { background: var(--plate-wash-5); }
+
+/* Results table: rows on the figure's pitch. */
+.plate-results {
+  table-layout: fixed;
+}
+.plate-results thead tr {
+  height: 40px;
+}
+.plate-results tbody tr {
+  height: 48px;
+  cursor: default;
+}
+.plate-results td {
+  box-sizing: border-box;
+  height: 48px;
+  padding-block: 0;
+}
+.plate-results [data-num='true'] {
+  text-align: right;
+}
+
+/* The LEVEL cell is a filled field: the whole td carries the wash. */
+.plate-results td:has([data-wash='1']) { background: var(--plate-wash-1); color: var(--plate-wash-on-1); }
+.plate-results td:has([data-wash='2']) { background: var(--plate-wash-2); color: var(--plate-wash-on-2); }
+.plate-results td:has([data-wash='3']) { background: var(--plate-wash-3); color: var(--plate-wash-on-3); }
+.plate-results td:has([data-wash='4']) { background: var(--plate-wash-4); color: var(--plate-wash-on-4); }
+.plate-results td:has([data-wash='5']) { background: var(--plate-wash-5); color: var(--plate-wash-on-5); }
+
+/* Highlight linking with the figure. */
+.plate-results td:has([data-dim='true']) {
+  opacity: 0.16;
+}
+.plate-results td:has([data-active='true']) {
+  box-shadow: inset 0 1px 0 var(--color-text-primary), inset 0 -1px 0 var(--color-text-primary);
+}
+.plate-results [tabindex]:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline-color);
+  outline-offset: 2px;
+}
+
+/* Name column's second line (Protein, Mutation, NRTI): the data sans, small. */
+.plate-results .plate-sans-note {
+  font-family: var(--font-family-code);
+  font-size: 13px;
+}
