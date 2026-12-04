@@ -1,6 +1,7 @@
 # Readable, coloured walkthrough of each pipeline step.
 #
 #     python -m app.demo <step> <fasta>
+#     python -m app.demo <step> --toy      (steps that have a worked toy example)
 #
 # One module per step in this package, registered in STEPS. Demo code only
 # prints; all logic lives in app.pipeline.
@@ -12,27 +13,41 @@ from pathlib import Path
 
 from rich.panel import Panel
 
-from app.demo import translate, validate
+from app.demo import align, translate, validate
 from app.demo.style import console
 from app.pipeline.fasta import FastaError
 
 STEPS = {
     "validate": validate.run,
     "translate": translate.run,
+    "align": align.run,
+}
+
+TOYS = {
+    "align": align.toy,
 }
 
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2 or argv[0] not in STEPS:
         console.print(f"[bold]usage:[/] python -m app.demo <{'|'.join(STEPS)}> <fasta>")
+        console.print(f"       python -m app.demo <{'|'.join(TOYS)}> --toy")
         return 2
 
-    step, path = argv
-    console.rule(f"[bold]step: {step}[/]  [dim]{path}[/]")
+    step, arg = argv
+    if arg == "--toy":
+        if step not in TOYS:
+            console.print(f"[red]No toy example for {step}.[/]")
+            return 2
+        console.rule(f"[bold]step: {step}[/]  [dim]toy example[/]")
+        TOYS[step]()
+        return 0
+
+    console.rule(f"[bold]step: {step}[/]  [dim]{arg}[/]")
     try:
-        text = Path(path).read_text(encoding="utf-8")
+        text = Path(arg).read_text(encoding="utf-8")
     except OSError as err:
-        console.print(f"[red]Cannot read {path}: {err.strerror}[/]")
+        console.print(f"[red]Cannot read {arg}: {err.strerror}[/]")
         return 2
 
     try:

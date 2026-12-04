@@ -3,3 +3,5 @@
 #   1. fasta      parse and validate FASTA text
 #   2. translate  nucleotides -> amino acids in the best reading frame,
 #                 each with its codon index; mixed bases kept as options
+#   3. align      protein vs HXB2 PR+RT: semi-global DP, BLOSUM62, affine gaps;
+#                 one column per RT position (blosum62.py holds the matrix)

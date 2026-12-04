@@ -36,6 +36,7 @@ FASTA text
 |---|---|---|
 | 1. Validate | `app/pipeline/fasta.py` | `python -m app.demo validate <fasta>` |
 | 2. Translate | `app/pipeline/translate.py` | `python -m app.demo translate <fasta>` |
+| 3. Align | `app/pipeline/align.py` | `python -m app.demo align <fasta>` or `align --toy` |
 
 ## Layout
 
@@ -43,12 +44,19 @@ FASTA text
 backend/
 ├── app/
 │   ├── pipeline/      pure analysis steps, one module each, no I/O
-│   └── demo/          CLI that prints each step in colour (rich)
+│   ├── demo/          CLI that prints each step in colour (rich)
+│   └── reference.py   loads data/reference.json
+├── data/
+│   └── reference.json HXB2 (K03455.1) PR and RT, protein and nucleotides
+├── scripts/
+│   └── build_reference.py   rebuilds reference.json from NCBI, checking landmarks
 ├── samples/
 │   ├── stanford/      real Stanford HIVdb sequences, unchanged
-│   └── altered/       real sequences changed to trigger one error each
+│   └── altered/       copies changed on purpose: errors, and patient_001
 └── tests/             pytest, one file per pipeline module
 ```
+
+To rebuild the reference: `.venv\Scripts\python -m scripts.build_reference`.
 
 ## Setup and run
 

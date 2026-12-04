@@ -26,12 +26,13 @@ subtype and the source; the sequence is exactly as Stanford published it.
 
 None of these include the protease region: Stanford's RT file holds RT only.
 
-## `altered/`: real sequences changed to exercise one error each
+## `altered/`: sequences changed on purpose
 
 Named after the accession they came from. The header line says what was changed.
 
 | File | Change |
 |---|---|
+| `K03455_patient_001` | HXB2 reference: protease (99 codons) + RT codons 1-240, 1,017 nt, with Y181C (`TAT`→`TGT`) and M184V (`ATG`→`GTG`). The lab-style read the frontend demo describes. |
 | `AF013426_gap` | `-` put at position 88 |
 | `AF013426_digit` | `7` put at position 51 |
 | `AF047283_short` | cut to the first 212 nt |
