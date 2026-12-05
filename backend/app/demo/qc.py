@@ -7,7 +7,10 @@ from rich.panel import Panel
 from app.demo.style import console
 from app.pipeline.align import align
 from app.pipeline.fasta import parse_fasta
-from app.pipeline.qc import MIN_IDENTITY, MIN_WINDOW_IDENTITY, REQUIRED_RT, WINDOW, run_qc
+from app.pipeline.qc import (
+    COVER_FROM, COVER_TO, MIN_IDENTITY, MIN_WINDOW_IDENTITY, WINDOW,
+    run_qc, scored_columns, windows,
+)
 from app.pipeline.translate import translate
 from app.reference import load_reference
 
@@ -22,39 +25,41 @@ def _bar(identity: float) -> str:
     return f"[{style}]{char}[/]"
 
 
+def _passes(ok: bool) -> str:
+    return "[green]ok[/]" if ok else "[bold red]fails[/]"
+
+
 def run(text: str) -> None:
     parsed = parse_fasta(text)
     translation = translate(parsed.sequence)
     alignment = align(translation, load_reference())
     result = run_qc(translation, alignment)
-    rt_range = alignment.rt_range
-    covered = f"{rt_range[0]}-{rt_range[1]}" if rt_range else "none"
+    rt = result.rt_range
 
+    console.print(f"[bold]{parsed.id}[/]  frame {translation.frame}, {len(alignment.columns)} aligned RT columns")
     console.print(
-        f"[bold]{parsed.id}[/]  frame {translation.frame}, "
-        f"{len(alignment.columns)} aligned RT columns, RT covered {covered}"
-    )
-    style = "green" if result.identity >= MIN_IDENTITY else "bold red"
-    console.print(
-        f"[bold]overall identity[/]  [{style}]{result.identity:.1%}[/]  "
+        f"[bold]identity[/]      {result.identity:6.1%}  {_passes(result.identity >= MIN_IDENTITY)}  "
         f"[dim](minimum {MIN_IDENTITY:.0%})[/]"
     )
+    start = f"at RT {result.worst_window_start}" if result.worst_window_start is not None else "(no windows)"
+    console.print(
+        f"[bold]worst window[/]  {result.worst_window:6.1%}  "
+        f"{_passes(result.worst_window >= MIN_WINDOW_IDENTITY)}  {start}  "
+        f"[dim](minimum {MIN_WINDOW_IDENTITY:.0%} over {WINDOW} columns)[/]"
+    )
+    covers = f"{rt[0]}-{rt[1]}" if rt else "none"
+    covered = rt is not None and rt[0] <= COVER_FROM and rt[1] >= COVER_TO
+    console.print(f"[bold]RT covered[/]    {covers:>6}  {_passes(covered)}  [dim](needs {COVER_FROM}-{COVER_TO})[/]")
+    stops = ", ".join(map(str, translation.stops)) or "none"
+    console.print(f"[bold]stop codons[/]   {stops:>6}  {_passes(not translation.stops)}")
 
-    if result.windows:
-        lowest = min(result.windows, key=lambda w: w[1])
-        console.print(
-            f"[bold]windows[/]           {len(result.windows)} windows of {WINDOW} columns, "
-            f"lowest {lowest[1]:.0%} at RT {lowest[0]}  [dim](minimum {MIN_WINDOW_IDENTITY:.0%}; "
-            f"one bar per window, full = 100%, empty = 0%)[/]"
-        )
-        for start in range(0, len(result.windows), LINE):
-            chunk = result.windows[start:start + LINE]
-            bars = "".join(_bar(identity) for _, identity in chunk)
-            console.print(f"[dim]RT {chunk[0][0]:>4}[/]  {bars}")
-    else:
-        console.print("[bold]windows[/]           none: no RT columns aligned")
+    all_windows = windows(scored_columns(alignment))
+    if all_windows:
+        console.print(f"[dim]window identity, one bar per window (full = 100%, empty = 0%):[/]")
+        for at in range(0, len(all_windows), LINE):
+            chunk = all_windows[at:at + LINE]
+            console.print(f"[dim]RT {chunk[0][0]:>4}[/]  " + "".join(_bar(i) for _, i in chunk))
 
-    console.print(f"[dim]required coverage: RT {REQUIRED_RT[0]}-{REQUIRED_RT[1]}[/]")
     if result.ok:
         console.print(Panel.fit("OK", title="[green]QC[/]", border_style="green"))
     else:
