@@ -1,5 +1,8 @@
 fastapi==0.165.1
+httpx==0.29.0
 numpy==2.4.6
+# 1.46.0 breaks FastAPI 0.165.1's telemetry hook (get_logger signature); 1.46.1 fixes it.
+opentelemetry-api==1.46.1
 pytest==9.2.0
 rich==15.0.0
 uvicorn==0.55.0

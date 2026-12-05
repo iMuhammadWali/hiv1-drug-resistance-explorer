@@ -1,7 +1,7 @@
 # Backend
 
-Python / FastAPI service for the HIV-1 Drug Resistance Explorer. In progress:
-the pipeline is built one module per step (see [Progress](#progress)).
+Python / FastAPI service for the HIV-1 Drug Resistance Explorer. The pipeline
+is built one module per step (see [Progress](#progress)) and served by `app/main.py`.
 The frontend in `../frontend` is finished and only needs this one endpoint.
 
 ## `POST /analyze`
@@ -41,6 +41,7 @@ FASTA text
 | 5. Mutations | `app/pipeline/mutations.py` | `python -m app.demo mutations <fasta>` |
 | 6. Score | `app/pipeline/score.py` | `python -m app.demo score <fasta>` |
 | 7. Analyze | `app/pipeline/analyze.py` | `python -m app.demo analyze <fasta>` (prints the JSON) |
+| 8. API | `app/main.py` | `uvicorn app.main:app --reload --port 8000` |
 
 ## Layout
 
@@ -49,6 +50,7 @@ backend/
 ├── app/
 │   ├── pipeline/      pure analysis steps, one module each, no I/O
 │   ├── demo/          CLI that prints each step in colour (rich)
+│   ├── main.py        the FastAPI app: POST /analyze, GET /health
 │   ├── reference.py   loads data/reference.json
 │   └── rules.py       loads data/rules.json
 ├── data/
@@ -77,12 +79,20 @@ python -m venv .venv
 .venv\Scripts\python -m app.demo translate samples/stanford/AF088093.fasta
 ```
 
+Run the API (the frontend's `.env.local` already points at port 8000):
+
+```
+.venv\Scripts\uvicorn app.main:app --reload --port 8000
+```
+
 ## Notes
 
 - Scores come from `data/rules.json` (HIVDB 10.2), not from the frontend's
   `../frontend/src/domain/rules.json`, which holds placeholder values in a flat
   shape that cannot express HIVDB's MAX groups, combinations or mixture rule.
-- `sequence.nucleotides` must start at `codonOffset` and be a multiple of 3.
-  `mutation.ntIndex` is an offset into that trimmed string.
-- Allow the Vite dev origin (`http://localhost:5173`) in CORS.
+- `sequence.nucleotides` holds one codon per RT position from `codonOffset`
+  (inserted codons left out, a deleted one as `---`); `mutation.ntIndex` is an
+  offset into it.
+- CORS allows the Vite dev origin (`http://localhost:5173` and `127.0.0.1:5173`).
+- Requests over 1 MB get 413. Nothing is written to disk.
 - Frontend side: set `VITE_API_URL` in `frontend/.env.local`.

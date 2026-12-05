@@ -29,7 +29,7 @@ def run(text: str) -> None:
     if not report.mutations:
         console.print("  [dim]none[/]")
 
-    console.print(f"\n[bold]indels[/] ({len(report.indels)})  [dim]listed, not scored[/]")
+    console.print(f"\n[bold]indels[/] ({len(report.indels)})  [dim]scored by HIVDB indel rules[/]")
     for i in report.indels:
         console.print(f"  [cyan]{i.notation:<14}[/] {i.kind}")
     if not report.indels:

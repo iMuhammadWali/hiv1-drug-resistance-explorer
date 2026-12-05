@@ -47,6 +47,9 @@ KEEP = ["3TC", "FTC", "TDF", "EFV", "NVP"]
 SAME_AS = {"FTC": "3TC"}
 # Drug classes acting on RT; their other drugs are listed as unscored.
 RT_CLASSES = ["NRTI", "NNRTI"]
+# Display names that differ from Stanford's file on purpose: HIVDB 10.2 spells
+# DPV "dapirivine"; the drug is dapivirine.
+NAME_FIXES = {"DPV": "Dapivirine"}
 
 _TOKEN = re.compile(r"\s*(SCORE|FROM|MAX|AND|=>|\(|\)|,|\d+[A-Za-z]+|-?\d+(?![\dA-Za-z]))")
 
@@ -215,7 +218,7 @@ def main(argv: list[str]) -> None:
         ],
         # HIVDB scores these RT drugs too; we list them so the UI can say so.
         "unscoredDrugs": [
-            {"id": d, "name": blocks[d][0].capitalize(), "drugClass": drug_class[d]}
+            {"id": d, "name": NAME_FIXES.get(d, blocks[d][0].capitalize()), "drugClass": drug_class[d]}
             for cls in RT_CLASSES for d in classes[cls] if d not in KEEP
         ],
     }

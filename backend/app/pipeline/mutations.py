@@ -4,7 +4,7 @@
 #   mutations  observed != (ref_aa,): a substitution, or a mixture of options
 #              (a mixture that still holds the reference is reported, since the
 #              virus may carry the other residue)
-#   indels     insertions and deletions; listed, never scored
+#   indels     insertions and deletions; scored by HIVDB's indel rules
 #   ambiguous  a codon with more than MAX_OPTIONS possible amino acids; it
 #              cannot be called, so it is shown and otherwise ignored
 #

@@ -7,6 +7,7 @@
 #                 one column per RT position (blosum62.py holds the matrix)
 #   4. qc         can the result be trusted: identity, frameshift, coverage, stops
 #   5. mutations  every difference from HXB2: substitutions and mixtures,
-#                 indels (not scored), and codons too ambiguous to call
-#   6. score      HIVDB penalties per drug (rules from app/rules.py), and levels
+#                 indels, and codons too ambiguous to call
+#   6. score      HIVDB penalties per drug (rules from app/rules.py), and levels;
+#                 substitutions, mixtures and indels are scored, ambiguous codons not
 #   7. analyze    all of the above, returned as the AnalysisResponse dict

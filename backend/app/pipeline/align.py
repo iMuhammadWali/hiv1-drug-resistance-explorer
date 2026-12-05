@@ -7,7 +7,7 @@
 #     and may run past the reference at either end, at no cost
 #
 # Output: one AlignedColumn per RT column. Protease columns are dropped.
-# Insertions and deletions are listed (gap=True) but not scored downstream.
+# Insertions and deletions are listed (gap=True); the score step uses HIVDB's indel rules.
 #
 # Matrices are (query + 1) x (reference + 1); row i is query residue i,
 # column j is reference residue j, both 1-based inside the matrix.
