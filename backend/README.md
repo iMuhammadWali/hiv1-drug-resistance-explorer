@@ -40,6 +40,7 @@ FASTA text
 | 4. QC | `app/pipeline/qc.py` | `python -m app.demo qc <fasta>` |
 | 5. Mutations | `app/pipeline/mutations.py` | `python -m app.demo mutations <fasta>` |
 | 6. Score | `app/pipeline/score.py` | `python -m app.demo score <fasta>` |
+| 7. Analyze | `app/pipeline/analyze.py` | `python -m app.demo analyze <fasta>` (prints the JSON) |
 
 ## Layout
 

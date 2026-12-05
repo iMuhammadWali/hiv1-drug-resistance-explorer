@@ -13,8 +13,9 @@ from pathlib import Path
 
 from rich.panel import Panel
 
-from app.demo import align, mutations, qc, score, translate, validate
+from app.demo import align, analyze, mutations, qc, score, translate, validate
 from app.demo.style import console
+from app.pipeline.analyze import AnalysisError
 from app.pipeline.fasta import FastaError
 
 STEPS = {
@@ -24,6 +25,7 @@ STEPS = {
     "qc": qc.run,
     "mutations": mutations.run,
     "score": score.run,
+    "analyze": analyze.run,
 }
 
 TOYS = {
@@ -57,6 +59,9 @@ def main(argv: list[str]) -> int:
         STEPS[step](text)
     except FastaError as err:
         console.print(Panel.fit(str(err), title="[red]rejected[/]", border_style="red"))
+        return 1
+    except AnalysisError as err:
+        console.print(Panel.fit(err.message, title=f"[red]rejected: {err.code}[/]", border_style="red"))
         return 1
     return 0
 

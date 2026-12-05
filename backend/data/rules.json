@@ -141,5 +141,52 @@
         [{"when": ["348I"], "score": 15}]
       ]
     }
+  ],
+  "unscoredDrugs": [
+    {
+      "id": "ABC",
+      "name": "Abacavir",
+      "drugClass": "NRTI"
+    },
+    {
+      "id": "AZT",
+      "name": "Zidovudine",
+      "drugClass": "NRTI"
+    },
+    {
+      "id": "D4T",
+      "name": "Stavudine",
+      "drugClass": "NRTI"
+    },
+    {
+      "id": "DDI",
+      "name": "Didanosine",
+      "drugClass": "NRTI"
+    },
+    {
+      "id": "ISL",
+      "name": "Islatravir",
+      "drugClass": "NRTI"
+    },
+    {
+      "id": "DOR",
+      "name": "Doravirine",
+      "drugClass": "NNRTI"
+    },
+    {
+      "id": "ETR",
+      "name": "Etravirine",
+      "drugClass": "NNRTI"
+    },
+    {
+      "id": "RPV",
+      "name": "Rilpivirine",
+      "drugClass": "NNRTI"
+    },
+    {
+      "id": "DPV",
+      "name": "Dapirivine",
+      "drugClass": "NNRTI"
+    }
   ]
 }

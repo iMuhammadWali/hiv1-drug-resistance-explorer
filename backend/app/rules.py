@@ -53,11 +53,20 @@ class Drug:
 
 
 @dataclass(frozen=True)
+class UnscoredDrug:
+    id: str
+    name: str
+    drug_class: str
+
+
+@dataclass(frozen=True)
 class RuleSet:
     name: str
     version: str
     date: str
     drugs: tuple[Drug, ...]
+    # RT drugs HIVDB scores that this rule set leaves out.
+    unscored: tuple[UnscoredDrug, ...] = ()
 
 
 # '65RN' -> Condition(65, {'R', 'N'}, None); raises ValueError on anything else.
@@ -86,4 +95,5 @@ def load_rules(path: Path = DEFAULT_PATH) -> RuleSet:
         Drug(d["id"], d["name"], d["drugClass"], _terms(raw[d.get("sameAs", d["id"])]["terms"]))
         for d in data["drugs"]
     )
-    return RuleSet(data["name"], data["version"], data["date"], drugs)
+    unscored = tuple(UnscoredDrug(d["id"], d["name"], d["drugClass"]) for d in data.get("unscoredDrugs", ()))
+    return RuleSet(data["name"], data["version"], data["date"], drugs, unscored)

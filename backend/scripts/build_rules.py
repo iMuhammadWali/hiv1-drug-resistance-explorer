@@ -45,6 +45,8 @@ REFERENCE = OUT.parent / "reference.json"
 # Drugs kept, in output order; FTC is stored as a copy of 3TC.
 KEEP = ["3TC", "FTC", "TDF", "EFV", "NVP"]
 SAME_AS = {"FTC": "3TC"}
+# Drug classes acting on RT; their other drugs are listed as unscored.
+RT_CLASSES = ["NRTI", "NNRTI"]
 
 _TOKEN = re.compile(r"\s*(SCORE|FROM|MAX|AND|=>|\(|\)|,|\d+[A-Za-z]+|-?\d+(?![\dA-Za-z]))")
 
@@ -210,6 +212,11 @@ def main(argv: list[str]) -> None:
             {"id": d, "name": blocks[d][0].capitalize(), "drugClass": drug_class[d]}
             | ({"sameAs": SAME_AS[d]} if d in SAME_AS else {"terms": terms[d]})
             for d in KEEP
+        ],
+        # HIVDB scores these RT drugs too; we list them so the UI can say so.
+        "unscoredDrugs": [
+            {"id": d, "name": blocks[d][0].capitalize(), "drugClass": drug_class[d]}
+            for cls in RT_CLASSES for d in classes[cls] if d not in KEEP
         ],
     }
     OUT.write_text(dump(rules) + "\n", encoding="utf-8", newline="\n")
