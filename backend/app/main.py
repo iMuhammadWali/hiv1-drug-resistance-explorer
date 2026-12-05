@@ -3,6 +3,9 @@
 #     POST /analyze   body {"fasta": "<raw FASTA text>"}
 #                     200  AnalysisResponse (frontend/src/domain/types.ts)
 #                     4xx  {"detail": "<message the user can read>"}
+#     GET  /model-eval
+#                     data/model_eval.json: our own model against the lab and
+#                     HIVDB on held-out isolates (scripts/train_model.py)
 #     GET  /health    {"status": "ok"}
 #
 # Run from backend/:  uvicorn app.main:app --reload --port 8000
@@ -14,6 +17,7 @@ from __future__ import annotations
 
 import json
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
@@ -23,6 +27,7 @@ from fastapi.responses import JSONResponse
 from app.pipeline.analyze import AnalysisError, analyze
 
 MAX_BODY_BYTES = 1_000_000
+MODEL_EVAL = Path(__file__).resolve().parent.parent / "data" / "model_eval.json"
 ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 TOO_LARGE = "File too large."
@@ -60,6 +65,11 @@ async def _read_body(request: Request) -> bytes | None:
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/model-eval")
+def model_eval() -> JSONResponse:
+    return JSONResponse(json.loads(MODEL_EVAL.read_text(encoding="utf-8")))
 
 
 @app.post("/analyze")

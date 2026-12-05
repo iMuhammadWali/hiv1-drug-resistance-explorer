@@ -1,6 +1,7 @@
 # Step 7: the whole pipeline, FASTA text in, AnalysisResponse out.
 #
-# Runs parse -> translate -> align -> QC -> mutations -> score and returns a
+# Runs parse -> translate -> align -> QC -> mutations -> score (HIVDB rules and
+# our own model) and returns a
 # plain dict shaped exactly like AnalysisResponse in
 # ../frontend/src/domain/types.ts (camelCase, lists, no tuples or dataclasses),
 # so it can go straight to json.dumps. Same input, same output.
@@ -19,16 +20,20 @@
 #   indels, ambiguous codons, QC numbers
 #                         no field for them, so they are short warnings.
 #   sample.synthetic      always False: a FASTA file cannot say otherwise.
+#   modelScores           not in the type yet: our own model's prediction per
+#                         drug (id, predictedFold, level), next to HIVDB's.
 
 from __future__ import annotations
 
 from typing import Any
 
+from app.model import ModelSet, load_model
 from app.pipeline.align import Alignment, align
 from app.pipeline.fasta import FastaError, ParsedFasta, parse_fasta
 from app.pipeline.mutations import MutationReport, call_mutations
 from app.pipeline.qc import QCResult, run_qc
 from app.pipeline.score import score_drugs
+from app.pipeline.score_model import score_model
 from app.pipeline.translate import Translation, translate
 from app.reference import Reference, load_reference
 from app.rules import RuleSet, load_rules
@@ -82,9 +87,11 @@ def _warnings(parsed: ParsedFasta, alignment: Alignment, qc: QCResult, report: M
 
 def analyze(
     fasta_text: str, reference: Reference | None = None, rules: RuleSet | None = None,
+    model: ModelSet | None = None,
 ) -> dict[str, Any]:
     reference = reference or load_reference()
     rules = rules or load_rules()
+    model = model or load_model()
 
     try:
         parsed = parse_fasta(fasta_text)
@@ -97,6 +104,7 @@ def analyze(
         raise AnalysisError(qc.check, qc.reason)
     report = call_mutations(translation, alignment)
     drugs = score_drugs(report, rules)
+    model_scores = score_model(report, model)
 
     nucleotides, offset = _rt_nucleotides(translation, alignment)
     return {
@@ -143,6 +151,9 @@ def analyze(
         "unsupportedDrugs": [
             {"id": u.id, "name": u.name, "drugClass": u.drug_class, "reason": UNSCORED_REASON}
             for u in rules.unscored
+        ],
+        "modelScores": [
+            {"id": s.id, "predictedFold": round(s.fold, 2), "level": s.level} for s in model_scores
         ],
         "warnings": _warnings(parsed, alignment, qc, report),
     }

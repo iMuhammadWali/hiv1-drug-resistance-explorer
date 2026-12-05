@@ -13,7 +13,7 @@ from pathlib import Path
 
 from rich.panel import Panel
 
-from app.demo import align, analyze, mutations, qc, score, translate, validate
+from app.demo import align, analyze, model, mutations, qc, score, translate, validate
 from app.demo.style import console
 from app.pipeline.analyze import AnalysisError
 from app.pipeline.fasta import FastaError
@@ -25,6 +25,7 @@ STEPS = {
     "qc": qc.run,
     "mutations": mutations.run,
     "score": score.run,
+    "model": model.run,
     "analyze": analyze.run,
 }
 

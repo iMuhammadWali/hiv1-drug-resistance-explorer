@@ -1,0 +1,271 @@
+{
+  "version": "lasso-1",
+  "trained": "2026-12-06",
+  "split": "20% held out, seed 0",
+  "drugs": [
+    {
+      "id": "3TC",
+      "test": 368,
+      "spearman": {
+        "ours": 0.862,
+        "hivdb": 0.8608
+      },
+      "r2": {
+        "ours": 0.8822,
+        "hivdb": 0.8692
+      },
+      "levelAgreement": {
+        "exact": 0.9266,
+        "withinOne": 0.981
+      },
+      "confusion": {
+        "rows": "hivdb",
+        "columns": "ours",
+        "levels": [
+          "susceptible",
+          "potential-low",
+          "low",
+          "intermediate",
+          "high"
+        ],
+        "counts": [
+          [
+            127,
+            0,
+            2,
+            0,
+            0
+          ],
+          [
+            7,
+            1,
+            11,
+            0,
+            0
+          ],
+          [
+            4,
+            1,
+            23,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            190
+          ]
+        ]
+      },
+      "atFoldCap": 0.4837
+    },
+    {
+      "id": "FTC",
+      "sameAs": "3TC"
+    },
+    {
+      "id": "TDF",
+      "test": 310,
+      "spearman": {
+        "ours": 0.8459,
+        "hivdb": 0.7311
+      },
+      "r2": {
+        "ours": 0.6868,
+        "hivdb": 0.4749
+      },
+      "levelAgreement": {
+        "exact": 0.5774,
+        "withinOne": 0.8355
+      },
+      "confusion": {
+        "rows": "hivdb",
+        "columns": "ours",
+        "levels": [
+          "susceptible",
+          "potential-low",
+          "low",
+          "intermediate",
+          "high"
+        ],
+        "counts": [
+          [
+            119,
+            0,
+            6,
+            4,
+            2
+          ],
+          [
+            13,
+            0,
+            0,
+            3,
+            2
+          ],
+          [
+            14,
+            0,
+            2,
+            13,
+            5
+          ],
+          [
+            7,
+            0,
+            11,
+            11,
+            25
+          ],
+          [
+            7,
+            0,
+            1,
+            18,
+            47
+          ]
+        ]
+      },
+      "atFoldCap": 0.0
+    },
+    {
+      "id": "EFV",
+      "test": 434,
+      "spearman": {
+        "ours": 0.9047,
+        "hivdb": 0.8811
+      },
+      "r2": {
+        "ours": 0.8176,
+        "hivdb": 0.7983
+      },
+      "levelAgreement": {
+        "exact": 0.8249,
+        "withinOne": 0.9263
+      },
+      "confusion": {
+        "rows": "hivdb",
+        "columns": "ours",
+        "levels": [
+          "susceptible",
+          "potential-low",
+          "low",
+          "intermediate",
+          "high"
+        ],
+        "counts": [
+          [
+            173,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            17,
+            0,
+            0,
+            5,
+            1
+          ],
+          [
+            2,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            19,
+            0,
+            1,
+            26,
+            11
+          ],
+          [
+            4,
+            0,
+            0,
+            14,
+            159
+          ]
+        ]
+      },
+      "atFoldCap": 0.1336
+    },
+    {
+      "id": "NVP",
+      "test": 411,
+      "spearman": {
+        "ours": 0.869,
+        "hivdb": 0.8617
+      },
+      "r2": {
+        "ours": 0.7452,
+        "hivdb": 0.7215
+      },
+      "levelAgreement": {
+        "exact": 0.9051,
+        "withinOne": 0.9367
+      },
+      "confusion": {
+        "rows": "hivdb",
+        "columns": "ours",
+        "levels": [
+          "susceptible",
+          "potential-low",
+          "low",
+          "intermediate",
+          "high"
+        ],
+        "counts": [
+          [
+            172,
+            0,
+            0,
+            5,
+            0
+          ],
+          [
+            5,
+            0,
+            0,
+            2,
+            1
+          ],
+          [
+            5,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            7,
+            0,
+            0,
+            5,
+            3
+          ],
+          [
+            6,
+            0,
+            0,
+            4,
+            195
+          ]
+        ]
+      },
+      "atFoldCap": 0.3382
+    }
+  ]
+}

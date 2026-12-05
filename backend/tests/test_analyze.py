@@ -38,7 +38,7 @@ def patient_001_mixed(patient_001: str) -> str:
 # Every field of AnalysisResponse, with the type types.ts gives it.
 def assert_shape(r: dict) -> None:
     assert set(r) == {"schemaVersion", "sample", "ruleSet", "sequence", "mutations",
-                      "drugs", "unsupportedDrugs", "warnings"}
+                      "drugs", "unsupportedDrugs", "modelScores", "warnings"}
     assert isinstance(r["schemaVersion"], str)
 
     s = r["sample"]
