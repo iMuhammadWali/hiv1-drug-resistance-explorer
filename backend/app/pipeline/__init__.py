@@ -8,3 +8,4 @@
 #   4. qc         can the result be trusted: identity, frameshift, coverage, stops
 #   5. mutations  every difference from HXB2: substitutions and mixtures,
 #                 indels (not scored), and codons too ambiguous to call
+#   6. score      HIVDB penalties per drug (rules from app/rules.py), and levels

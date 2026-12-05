@@ -39,6 +39,7 @@ FASTA text
 | 3. Align | `app/pipeline/align.py` | `python -m app.demo align <fasta>` or `align --toy` |
 | 4. QC | `app/pipeline/qc.py` | `python -m app.demo qc <fasta>` |
 | 5. Mutations | `app/pipeline/mutations.py` | `python -m app.demo mutations <fasta>` |
+| 6. Score | `app/pipeline/score.py` | `python -m app.demo score <fasta>` |
 
 ## Layout
 
@@ -47,18 +48,22 @@ backend/
 ├── app/
 │   ├── pipeline/      pure analysis steps, one module each, no I/O
 │   ├── demo/          CLI that prints each step in colour (rich)
-│   └── reference.py   loads data/reference.json
+│   ├── reference.py   loads data/reference.json
+│   └── rules.py       loads data/rules.json
 ├── data/
-│   └── reference.json HXB2 (K03455.1) PR and RT, protein and nucleotides
+│   ├── reference.json HXB2 (K03455.1) PR and RT, protein and nucleotides
+│   └── rules.json     HIVDB 10.2 penalty scores for 3TC, FTC, TDF, EFV, NVP
 ├── scripts/
-│   └── build_reference.py   rebuilds reference.json from NCBI, checking landmarks
+│   ├── build_reference.py   rebuilds reference.json from NCBI, checking landmarks
+│   └── build_rules.py       rebuilds rules.json from the HIVDB algorithm XML
 ├── samples/
 │   ├── stanford/      real Stanford HIVdb sequences, unchanged
 │   └── altered/       copies changed on purpose: errors, and patient_001
 └── tests/             pytest, one file per pipeline module
 ```
 
-To rebuild the reference: `.venv\Scripts\python -m scripts.build_reference`.
+To rebuild the data: `.venv\Scripts\python -m scripts.build_reference` and
+`.venv\Scripts\python -m scripts.build_rules`.
 
 ## Setup and run
 
@@ -73,8 +78,9 @@ python -m venv .venv
 
 ## Notes
 
-- Use the same rule set as the frontend: `../frontend/src/domain/rules.json`.
-  The scoring reference is `../frontend/src/domain/scoring.ts`.
+- Scores come from `data/rules.json` (HIVDB 10.2), not from the frontend's
+  `../frontend/src/domain/rules.json`, which holds placeholder values in a flat
+  shape that cannot express HIVDB's MAX groups, combinations or mixture rule.
 - `sequence.nucleotides` must start at `codonOffset` and be a multiple of 3.
   `mutation.ntIndex` is an offset into that trimmed string.
 - Allow the Vite dev origin (`http://localhost:5173`) in CORS.
