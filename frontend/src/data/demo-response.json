@@ -165,6 +165,33 @@
       "reason": "Outside this project's scope. HIVdb scores it, we do not."
     }
   ],
+  "modelScores": [
+    {
+      "id": "3TC",
+      "predictedFold": 58.03,
+      "level": "high"
+    },
+    {
+      "id": "FTC",
+      "predictedFold": 58.03,
+      "level": "high"
+    },
+    {
+      "id": "TDF",
+      "predictedFold": 0.37,
+      "level": "susceptible"
+    },
+    {
+      "id": "EFV",
+      "predictedFold": 1.15,
+      "level": "susceptible"
+    },
+    {
+      "id": "NVP",
+      "predictedFold": 7.66,
+      "level": "high"
+    }
+  ],
   "warnings": [
     "Analysed RT 1-240; 297 nt outside it were trimmed.",
     "QC passed: 99.2% identity to HXB2, lowest 90% over 20 codons from RT 165."

@@ -1,0 +1,94 @@
+/*
+ * Our experimental model: the per-sample comparison table (TABLE 1) and its
+ * held-out evaluation (TABLE 2). Colour comes only from theme variables; level
+ * badges use the same wash ramp as the main table.
+ */
+
+.plate-model-table {
+  table-layout: fixed;
+}
+
+.plate-model-table .plate-sans-note {
+  font-family: var(--font-family-code);
+  font-size: 13px;
+}
+
+/* A level as a small washed field. Step 1 is white, so every badge has a hairline. */
+.plate-badge {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.plate-badge[data-step='1'] { background: var(--plate-wash-1); color: var(--plate-wash-on-1); }
+.plate-badge[data-step='2'] { background: var(--plate-wash-2); color: var(--plate-wash-on-2); }
+.plate-badge[data-step='3'] { background: var(--plate-wash-3); color: var(--plate-wash-on-3); }
+.plate-badge[data-step='4'] { background: var(--plate-wash-4); color: var(--plate-wash-on-4); }
+.plate-badge[data-step='5'] { background: var(--plate-wash-5); color: var(--plate-wash-on-5); }
+
+.plate-fold {
+  display: inline-block;
+  min-width: 56px;
+  text-align: right;
+}
+
+.plate-match {
+  font-weight: 600;
+}
+
+.plate-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Evaluation panels: four across the 1184px plate. */
+.plate-eval-drug {
+  width: 266px;
+}
+.plate-stat-label {
+  display: inline-block;
+  width: 140px;
+}
+
+.plate-confusion {
+  border-collapse: collapse;
+  margin-top: 4px;
+  font-family: var(--font-family-code);
+  font-size: 13px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.plate-confusion th {
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: 2px 6px;
+  text-align: center;
+}
+.plate-confusion th[scope='row'] {
+  text-align: right;
+}
+.plate-confusion-corner {
+  font-weight: 400 !important;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.plate-confusion td {
+  width: 36px;
+  height: 28px;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-text-primary) var(--share), transparent);
+  color: var(--color-text-primary);
+}
+.plate-confusion td[data-dark='true'] {
+  color: var(--color-background-body);
+}
+.plate-confusion td[data-diagonal='true'] {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: -2px;
+}

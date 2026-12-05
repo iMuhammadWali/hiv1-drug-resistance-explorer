@@ -3,13 +3,17 @@
  *
  *   header band -> toolbar -> rule -> FIG. 1 line ->
  *   [ figure 740 | rule | results table 444 ] -> rule ->
+ *   [TABLE 1: HIVdb beside our model -> rule] -> [TABLE 2: model evaluation -> rule] ->
  *   sequence window -> rule -> footer
+ *
+ * The two model tables show only when there is something to show: TABLE 1
+ * when the response carries modelScores, TABLE 2 when GET /model-eval answers.
  *
  * The page owns `highlightedId`. The figure and the results table are one
  * structure: hovering a row lights its node and the reverse, so both get the
  * same id and the same setter. Ids are defined in `domain/graph.ts`.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Divider } from "@astryxdesign/core/Divider";
 import {
@@ -21,6 +25,8 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 
 import { Footer } from "../components/Footer";
+import { ModelComparison } from "../components/ModelComparison";
+import { ModelEvaluation } from "../components/ModelEvaluation";
 import { HeaderBand } from "../components/HeaderBand";
 import { NetworkFigure } from "../components/NetworkFigure";
 import { ResultsTable } from "../components/ResultsTable";
@@ -28,8 +34,9 @@ import { SequenceStrip } from "../components/SequenceStrip";
 import { Toolbar } from "../components/Toolbar";
 import "../page.css";
 import { analyze, AnalyzeError } from "../api/analyze";
+import { fetchModelEvaluation, modelScoresById } from "../api/model";
 import { demoResponse } from "../data/demo-response";
-import type { AnalysisResponse } from "../domain/types";
+import type { AnalysisResponse, ModelEvaluation as Evaluation } from "../domain/types";
 
 export function ExplorerPage({
   initial = demoResponse,
@@ -42,6 +49,17 @@ export function ExplorerPage({
   const [rowOrder, setRowOrder] = useState<string[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Held-out evaluation of our model; stays null without a backend.
+  const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const modelScores = useMemo(() => (data ? modelScoresById(data) : null), [data]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchModelEvaluation(controller.signal).then((e) => {
+      if (!controller.signal.aborted) setEvaluation(e);
+    });
+    return () => controller.abort();
+  }, []);
 
   // The plate is designed at 1184px: the figure is 740 and the table 443, and
   // the nodes only line up with the table rows while neither column shrinks.
@@ -168,6 +186,18 @@ export function ExplorerPage({
                 </HStack>
 
                 <Divider />
+                {modelScores && (
+                  <>
+                    <ModelComparison data={data} scores={modelScores} />
+                    <Divider />
+                  </>
+                )}
+                {evaluation && (
+                  <>
+                    <ModelEvaluation evaluation={evaluation} />
+                    <Divider className="plate-no-print" />
+                  </>
+                )}
                 <SequenceStrip data={data} />
                 <Divider />
                 <Footer data={data} />

@@ -115,6 +115,58 @@ export interface AnalysisResponse {
   mutations: Mutation[];
   drugs: DrugResult[];
   unsupportedDrugs: UnsupportedDrug[];
+  /**
+   * Our own experimental model, one entry per drug. Optional: older
+   * responses do not have it, and the UI then hides every model part.
+   * HIVdb (`drugs`) stays the reference result.
+   */
+  modelScores?: ModelScore[];
   /** Non-fatal notes: trimmed overhang, ambiguity found, coverage gaps. */
   warnings: string[];
+}
+
+/**
+ * Our own model's prediction for one drug (backend/app/pipeline/score_model.py):
+ * a linear model on Stanford's genotype-phenotype data predicting fold change
+ * in susceptibility, cut into the same five levels as HIVdb.
+ */
+export interface ModelScore {
+  id: string;
+  /** Predicted fold change against wild type. */
+  predictedFold: number;
+  level: ResistanceLevel;
+}
+
+/** One drug in `GET /model-eval` (backend/data/model_eval.json), held-out isolates only. */
+export interface ModelDrugEvaluation {
+  id: string;
+  /** Held-out isolates. */
+  test: number;
+  /** Rank correlation with the measured fold: our prediction, HIVdb's score. */
+  spearman: {ours: number; hivdb: number};
+  r2: {ours: number; hivdb: number};
+  /** Share of isolates where our level equals HIVdb's, or is at most one level off. */
+  levelAgreement: {exact: number; withinOne: number};
+  confusion: {
+    rows: 'hivdb';
+    columns: 'ours';
+    levels: ResistanceLevel[];
+    /** counts[hivdbLevel][ourLevel], in `levels` order. */
+    counts: number[][];
+  };
+  /** Share of held-out isolates at the assay's fold cap. */
+  atFoldCap: number;
+}
+
+/** A drug that reuses another drug's model (FTC uses 3TC). */
+export interface ModelDrugAlias {
+  id: string;
+  sameAs: string;
+}
+
+export interface ModelEvaluation {
+  version: string;
+  trained: string;
+  split: string;
+  drugs: (ModelDrugEvaluation | ModelDrugAlias)[];
 }
