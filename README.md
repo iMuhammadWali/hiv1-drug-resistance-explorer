@@ -7,16 +7,22 @@ to, and why. **Not for clinical use.**
 | Folder | What | Read first |
 |---|---|---|
 | [`frontend/`](frontend/) | React + Vite + TypeScript UI. Finished. | [`frontend/PRODUCT.md`](frontend/PRODUCT.md): scope, design, decisions |
-| [`backend/`](backend/) | Python / FastAPI analysis service. In progress. | [`backend/README.md`](backend/README.md): API contract, pipeline, setup |
+| [`backend/`](backend/) | Python / FastAPI analysis service. | [`backend/README.md`](backend/README.md): API contract, pipeline, setup |
 
 The two meet at one endpoint, `POST /analyze`, whose response shape is defined
-in [`frontend/src/domain/types.ts`](frontend/src/domain/types.ts). The drug list
-and penalties live in [`frontend/src/domain/rules.json`](frontend/src/domain/rules.json)
-and are shared by both sides.
+in [`frontend/src/domain/types.ts`](frontend/src/domain/types.ts). Drug scores
+come from the backend (Stanford HIVDB 10.2 rules in
+[`backend/data/rules.json`](backend/data/rules.json)); the UI computes none.
 
 ## Run
 
+From the repository root, in PowerShell:
+
 ```
-cd frontend && npm install && npm run dev        # http://localhost:5173
-cd backend  && python -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt
+.\start.ps1          # sets up anything missing, starts both servers, opens http://localhost:5173
+.\start.ps1 -Stop    # stops both servers
 ```
+
+The first run creates `backend\.venv`, installs the Python and npm packages and
+creates `frontend\.env.local`. If PowerShell refuses to run scripts, use
+`powershell -ExecutionPolicy Bypass -File .\start.ps1` once.
