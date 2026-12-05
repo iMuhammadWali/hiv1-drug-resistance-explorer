@@ -6,3 +6,5 @@
 #   3. align      protein vs HXB2 PR+RT: semi-global DP, BLOSUM62, affine gaps;
 #                 one column per RT position (blosum62.py holds the matrix)
 #   4. qc         can the result be trusted: identity, frameshift, coverage, stops
+#   5. mutations  every difference from HXB2: substitutions and mixtures,
+#                 indels (not scored), and codons too ambiguous to call
