@@ -42,6 +42,9 @@ interface Row extends Record<string, unknown> {
   levelRank: number;
 }
 
+/** `+60`, `-10`: a penalty with its sign. HIVdb penalties can be negative. */
+const signed = (penalty: number) => `${penalty > 0 ? '+' : ''}${penalty}`;
+
 /** `→ 3TC +60, FTC +60`: the drugs a mutation adds penalty to. */
 function contributionNote(data: AnalysisResponse, mutationId: string): string {
   // Heaviest penalty first; ties keep `data.drugs` order (sort is stable).
@@ -52,7 +55,7 @@ function contributionNote(data: AnalysisResponse, mutationId: string): string {
         .map(c => ({drug: drug.id, penalty: c.penalty})),
     )
     .sort((a, b) => b.penalty - a.penalty)
-    .map(c => `${c.drug} +${c.penalty}`);
+    .map(c => `${c.drug} ${signed(c.penalty)}`);
   return parts.length > 0 ? `→ ${parts.join(', ')}` : 'no drug affected';
 }
 
@@ -86,7 +89,7 @@ function buildRow(data: AnalysisResponse, node: GraphNode): Row {
     case 'drug': {
       const w = wash(node.level);
       const from = node.drug.contributions.map(
-        c => `from ${c.mutationId} +${c.penalty}`,
+        c => `from ${c.mutationId} ${signed(c.penalty)}`,
       );
       return {
         id: node.id,

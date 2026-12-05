@@ -14,28 +14,35 @@ function Item({label, value}: {label: string; value: string}) {
   );
 }
 
+function SampleFacts({data}: {data: AnalysisResponse}) {
+  const {sample, ruleSet} = data;
+  const [from, to] = sample.codonRange;
+  const bases = sample.ambiguousBases;
+  return (
+    <HStack gap={6} vAlign="end">
+      <Item label="Sample" value={sample.id} />
+      <Item label="Length" value={`${sample.lengthNt.toLocaleString('en-US')} nt`} />
+      <Item label="Coverage" value={`${sample.region} codons ${from}–${to}`} />
+      <Item label="Ambiguous" value={`${bases} ${bases === 1 ? 'base' : 'bases'}`} />
+      <Item label="Rules" value={`${ruleSet.name.split(' ')[0]} ${ruleSet.version}`} />
+    </HStack>
+  );
+}
+
 /**
  * Title on the left, sample facts on the right, one hairline under both.
  * Every value comes from the response. The rule-set provenance and the
  * synthetic flag are not printed here; they are disclosed in the footer.
+ * With no result (the last analysis failed), only the title is shown.
  */
-export function HeaderBand({data}: {data: AnalysisResponse}) {
-  const {sample, ruleSet} = data;
-  const [from, to] = sample.codonRange;
-  const bases = sample.ambiguousBases;
+export function HeaderBand({data}: {data: AnalysisResponse | null}) {
   return (
     <VStack gap={0}>
       <HStack vAlign="end" paddingBlockEnd={4}>
         <StackItem size="fill">
           <Heading level={2} accessibilityLevel={1}>HIV-1 Drug Resistance Explorer</Heading>
         </StackItem>
-        <HStack gap={6} vAlign="end">
-          <Item label="Sample" value={sample.id} />
-          <Item label="Length" value={`${sample.lengthNt.toLocaleString('en-US')} nt`} />
-          <Item label="Coverage" value={`${sample.region} codons ${from}–${to}`} />
-          <Item label="Ambiguous" value={`${bases} ${bases === 1 ? 'base' : 'bases'}`} />
-          <Item label="Rules" value={`${ruleSet.name.split(' ')[0]} ${ruleSet.version}`} />
-        </HStack>
+        {data && <SampleFacts data={data} />}
       </HStack>
       <Divider />
     </VStack>

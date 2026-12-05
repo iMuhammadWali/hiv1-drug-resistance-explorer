@@ -36,7 +36,8 @@ export function ExplorerPage({
 }: {
   initial?: AnalysisResponse;
 }) {
-  const [data, setData] = useState<AnalysisResponse>(initial);
+  // null after a failed analysis: an old result must not sit under a new error.
+  const [data, setData] = useState<AnalysisResponse | null>(initial);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [rowOrder, setRowOrder] = useState<string[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -76,6 +77,9 @@ export function ExplorerPage({
       setHighlightedId(null);
     } catch (e) {
       if (controller.signal.aborted) return;
+      setData(null);
+      setRowOrder(null);
+      setHighlightedId(null);
       setError(
         e instanceof AnalyzeError
           ? e.message
@@ -88,9 +92,11 @@ export function ExplorerPage({
 
   // The PDF report is the browser's own print of this page, restyled for paper
   // by the @media print rules in print.css. No server round trip.
+  const sampleId = data?.sample.id;
   const downloadReport = useCallback(() => {
+    if (!sampleId) return; // nothing to report after a failed analysis
     const previous = document.title;
-    document.title = `HIV-1 resistance report - ${data.sample.id}`;
+    document.title = `HIV-1 resistance report - ${sampleId}`;
     window.addEventListener(
       "afterprint",
       () => {
@@ -99,7 +105,7 @@ export function ExplorerPage({
       { once: true },
     );
     window.print();
-  }, [data.sample.id]);
+  }, [sampleId]);
 
   // The table can re-emit an identical order on every render; keep state still
   // unless the order actually changed.
@@ -125,44 +131,48 @@ export function ExplorerPage({
               onDownloadReport={downloadReport}
             />
 
-            {/* FIG. 1 caption sits above the figure. */}
-            <HStack gap={3} vAlign="center" paddingBlock={4}>
-              <Text weight="bold" type="label">
-                FIG. 1
-              </Text>
-              <Text>
-                <em>
-                  Mutation–drug network for {data.sample.id}. Wash depth gives
-                  resistance level; names are in the key.
-                </em>
-              </Text>
-            </HStack>
-            <Divider />
+            {data && (
+              <>
+                {/* FIG. 1 caption sits above the figure. */}
+                <HStack gap={3} vAlign="center" paddingBlock={4}>
+                  <Text weight="bold" type="label">
+                    FIG. 1
+                  </Text>
+                  <Text>
+                    <em>
+                      Mutation–drug network for {data.sample.id}. Wash depth gives
+                      resistance level; names are in the key.
+                    </em>
+                  </Text>
+                </HStack>
+                <Divider />
 
-            <HStack gap={0} vAlign="stretch">
-              <VStack width={740}>
-                <NetworkFigure
-                  data={data}
-                  highlightedId={highlightedId}
-                  onHighlight={setHighlightedId}
-                  rowOrder={rowOrder}
-                />
-              </VStack>
-              <Divider orientation="vertical" />
-              <VStack width={443}>
-                <ResultsTable
-                  data={data}
-                  highlightedId={highlightedId}
-                  onHighlight={setHighlightedId}
-                  onOrderChange={handleOrderChange}
-                />
-              </VStack>
-            </HStack>
+                <HStack gap={0} vAlign="stretch">
+                  <VStack width={740}>
+                    <NetworkFigure
+                      data={data}
+                      highlightedId={highlightedId}
+                      onHighlight={setHighlightedId}
+                      rowOrder={rowOrder}
+                    />
+                  </VStack>
+                  <Divider orientation="vertical" />
+                  <VStack width={443}>
+                    <ResultsTable
+                      data={data}
+                      highlightedId={highlightedId}
+                      onHighlight={setHighlightedId}
+                      onOrderChange={handleOrderChange}
+                    />
+                  </VStack>
+                </HStack>
 
-            <Divider />
-            <SequenceStrip data={data} />
-            <Divider />
-            <Footer data={data} />
+                <Divider />
+                <SequenceStrip data={data} />
+                <Divider />
+                <Footer data={data} />
+              </>
+            )}
           </VStack>
         </HStack>
       </LayoutContent>
