@@ -32,7 +32,8 @@ class Condition:
     # None, INSERTION or DELETION.
     indel: str | None
 
-    # Indels are not scored, so an indel condition never holds.
+    # Whether a residue satisfies it. Indel conditions are checked by the
+    # scorer against the sample's indels, never against a residue.
     def holds(self, aa: str | None) -> bool:
         return self.indel is None and aa in self.aas
 

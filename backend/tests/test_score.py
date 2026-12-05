@@ -4,6 +4,7 @@
 # checked against Stanford's own engine (hivdb.stanford.edu/graphql) when
 # rules.json was built. Tests stay offline.
 
+import json
 import re
 
 import pytest
@@ -12,6 +13,7 @@ from app.pipeline.align import align
 from app.pipeline.mutations import Mutation, MutationReport, call_mutations
 from app.pipeline.score import level_for, score_drugs
 from app.pipeline.translate import translate
+from app.reference import DEFAULT_PATH as REFERENCE_PATH
 from app.rules import load_rules, parse_condition
 
 DRUGS = ["3TC", "FTC", "TDF", "EFV", "NVP"]
@@ -58,16 +60,16 @@ def test_m184v_alone():
     assert result["TDF"] == "susceptible"
 
 
-# Mixture rule (HIVDB): the option with the largest penalty is scored, and the
-# wildtype in a mixture counts 0, so a negative penalty never applies.
+# Mixture rule (Stanford's engine): the wildtype is dropped and the mutant
+# option with the largest penalty is scored, negative penalties included.
 def test_mixture_k103_k_or_n_scores_like_k103n():
     assert scores("K103[K/N]") == scores("K103N")
 
 
-def test_mixture_with_wildtype_drops_a_negative_penalty():
-    result = scores("M184[M/V]")
-    assert result["3TC"] == 60
-    assert result["TDF"] == 0  # not -10: M (wildtype, 0) beats V (-10)
+def test_mixture_with_wildtype_keeps_a_negative_penalty():
+    # The engine gives TDF -10 for an RTG codon at 184 (the docs would say 0).
+    assert scores("M184[M/V]") == scores("M184V")
+    assert scores("M184[M/V]")["TDF"] == -10
 
 
 def test_mixture_of_two_scored_options_takes_the_larger():
@@ -134,6 +136,46 @@ def test_patient_001_end_to_end(patient_001, reference, capsys):
         "3TC": (60, "high"), "FTC": (60, "high"), "TDF": (-10, "susceptible"),
         "EFV": (30, "intermediate"), "NVP": (60, "high"),
     }
+
+
+# Indels, built from clean HXB2 PR + RT. Expected scores and contributions are
+# what hivdb.stanford.edu/graphql returned for these exact sequences
+# (it names them T69ins and D67del).
+def hxb2_rt_edit(edit) -> str:
+    genes = json.loads(REFERENCE_PATH.read_text(encoding="utf-8"))["genes"]
+    return genes["PR"]["nucleotides"] + edit(genes["RT"]["nucleotides"])
+
+
+def nt(codon: int) -> int:
+    return (codon - 1) * 3
+
+
+INDEL_CASES = {
+    "insertion after 69": (
+        lambda rt: rt[:nt(70)] + "AGT" + rt[nt(70):],
+        {"3TC": 30, "FTC": 30, "TDF": 60, "EFV": 0, "NVP": 0},
+        {"3TC": [("69ins", 30)], "TDF": [("69ins", 60)]},
+    ),
+    "deletion of 67": (
+        lambda rt: rt[:nt(67)] + rt[nt(68):],
+        {"3TC": 15, "FTC": 15, "TDF": 15, "EFV": 0, "NVP": 0},
+        {"3TC": [("67del", 15)], "TDF": [("67del", 15)]},
+    ),
+    "insertion after 69 with M184V": (
+        lambda rt: rt[:nt(70)] + "AGT" + rt[nt(70):nt(184)] + "GTG" + rt[nt(185):],
+        {"3TC": 90, "FTC": 90, "TDF": 60, "EFV": 0, "NVP": 0},
+        {"TDF": [("69ins", 60), ("M184V", -10), ("69ins + M184V", 10)]},
+    ),
+}
+
+
+@pytest.mark.parametrize("case", INDEL_CASES)
+def test_indels_score_like_stanford(reference, case):
+    edit, expected, contributions = INDEL_CASES[case]
+    drugs = {d.id: d for d in pipeline_scores(hxb2_rt_edit(edit), reference)}
+    assert {k: d.score for k, d in drugs.items()} == expected
+    for drug, parts in contributions.items():
+        assert sorted((c.mutation_id, c.penalty) for c in drugs[drug].contributions) == sorted(parts)
 
 
 @pytest.mark.parametrize("accession", ["AF013426", "AF047283", "AF088087", "AF088093", "AF090532", "AF169084", "U46016"])
