@@ -2,6 +2,7 @@ import {HStack, VStack} from '@astryxdesign/core/Layout';
 import {Table, pixel, proportional, type TableColumn} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
 
+import {formatFold} from '../domain/report';
 import type {AnalysisResponse, ModelScore, ResistanceLevel} from '../domain/types';
 import {Figure, Label} from '../themes/plate/Label';
 import {wash} from '../themes/plate/wash';
@@ -14,11 +15,6 @@ interface Row extends Record<string, unknown> {
   score: number;
   level: ResistanceLevel;
   model: ModelScore | undefined;
-}
-
-/** `58×`, `7.7×`, `0.37×`: two significant figures are all the model earns. */
-function formatFold(fold: number): string {
-  return `${fold >= 10 ? fold.toFixed(0) : fold >= 1 ? fold.toFixed(1) : fold.toFixed(2)}×`;
 }
 
 /** A resistance level as a small washed badge. */

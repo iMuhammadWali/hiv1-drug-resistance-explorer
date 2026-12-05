@@ -1,17 +1,11 @@
 /*
- * "Download PDF report" is the browser's own print, so this is the report's
- * layout. It prints the page as it stands: the figure, the merged table, the
- * sequence window and the footer disclosures. Controls that mean nothing on
- * paper are hidden.
+ * "Download PDF report" is the browser's own print. The interactive page is
+ * built for a 1184px screen and does not paginate, so it is not printed: in
+ * print it is hidden and the lab-style report (components/LabReport.tsx,
+ * styled in lab-report.css) takes its place.
  */
 @media print {
-  @page {
-    size: A4 landscape;
-    margin: 12mm;
-  }
-
-  /* Browsers drop background colours when printing. The wash cells, the node
-     fills and the highlighted codons ARE the data, so force them on. */
+  /* Grey table heads and the disclaimer border are part of the report. */
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -26,31 +20,10 @@
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
+    background: #fff !important;
   }
 
-  /* Chrome lays a print out at paper width. A4 landscape is ~1030 CSS px, but
-     the figure is 740 wide and the table 443, so the table would shrink, its
-     text would wrap, and the nodes would drift off their rows. Zoom out so the
-     page still lays out at its designed 1184px, then everything stays aligned
-     and fits one sheet. */
-  html {
-    zoom: 0.78;
-  }
-
-  /* Print has its own zoom above; do not stack the window-fit zoom on it. */
   .plate-page {
-    zoom: 1 !important;
-  }
-
-  .plate-toolbar,
-  .plate-no-print {
     display: none !important;
-  }
-
-  /* Keep a result block from splitting across pages. */
-  svg,
-  table,
-  tr {
-    break-inside: avoid;
   }
 }

@@ -25,6 +25,7 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 
 import { Footer } from "../components/Footer";
+import { LabReport } from "../components/LabReport";
 import { ModelComparison } from "../components/ModelComparison";
 import { ModelEvaluation } from "../components/ModelEvaluation";
 import { HeaderBand } from "../components/HeaderBand";
@@ -108,8 +109,8 @@ export function ExplorerPage({
     }
   }, []);
 
-  // The PDF report is the browser's own print of this page, restyled for paper
-  // by the @media print rules in print.css. No server round trip.
+  // The PDF report is the browser's own print. In print the page is swapped for
+  // LabReport (see print.css). No server round trip.
   const sampleId = data?.sample.id;
   const downloadReport = useCallback(() => {
     if (!sampleId) return; // nothing to report after a failed analysis
@@ -205,6 +206,7 @@ export function ExplorerPage({
             )}
           </VStack>
         </HStack>
+        {data && <LabReport data={data} />}
       </LayoutContent>
     </Layout>
   );
