@@ -21,7 +21,7 @@ subtype and the source; the sequence is exactly as Stanford published it.
 | `AF088093` | B | 861 nt | 14 mixed bases |
 | `AF090532` | B | 627 nt | starts mid-RT |
 | `U46016` | C | 1,680 nt | full-length RT, non-B |
-| `AF169084` | C | 600 nt | 7.3% mixed bases (parser rejects) |
+| `AF169084` | C | 600 nt | 7.3% mixed bases |
 | `AF009375` | B | 891 nt | contains `.` (parser rejects) |
 
 None of these include the protease region: Stanford's RT file holds RT only.

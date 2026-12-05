@@ -52,8 +52,17 @@ def test_mixed_bases_within_limit_give_a_warning():
     assert result.warnings == ("38 of 1,017 bases (3.7%) are ambiguous.",)
 
 
-def test_exactly_five_percent_mixed_is_accepted():
+def test_fully_clean_sequence_passes():
+    result = parse_fasta(fasta(with_mixed(1000, 0)))
+    assert result.ambiguous_count == 0 and result.warnings == ()
+
+
+def test_5_percent_mixed_passes():
     assert parse_fasta(fasta(with_mixed(1000, 50))).ambiguous_count == 50
+
+
+def test_exactly_10_percent_mixed_passes():
+    assert parse_fasta(fasta(with_mixed(1000, 100))).ambiguous_count == 100
 
 
 # ---- rejected --------------------------------------------------------------
@@ -114,10 +123,14 @@ def test_protein():
     assert rejects(fasta(protein * 5)) == "This looks like a protein sequence. Upload DNA."
 
 
-def test_too_many_mixed_bases():
-    assert rejects(fasta(with_mixed(1017, 112))) == (
-        "112 of 1,017 (11%) are ambiguous. The sequencing quality is too low."
+def test_15_percent_mixed_is_rejected():
+    assert rejects(fasta(with_mixed(1000, 150))) == (
+        "Too many mixed bases (15%), sample may be contaminated or low quality."
     )
+
+
+def test_just_over_the_mixed_limit_is_rejected():
+    assert rejects(fasta(with_mixed(1000, 101))).startswith("Too many mixed bases (10.1%)")
 
 
 def test_too_short():

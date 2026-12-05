@@ -19,8 +19,10 @@ from dataclasses import dataclass
 
 MIN_NT = 300
 MAX_NT = 10_000
-# Mixed bases above this share of the sequence mean the read is unusable.
-MAX_AMBIGUOUS_FRACTION = 0.05
+# Share of mixed bases above which the sample is rejected. Mixtures are normal
+# in real HIV samples (several virus variants in one patient); far more than
+# that points to contamination or a poor read.
+MAX_MIXED_FRACTION = 0.10
 # Share of protein-only letters above which the input is called a protein.
 PROTEIN_LETTER_FRACTION = 0.10
 
@@ -128,10 +130,10 @@ def parse_fasta(text: str) -> ParsedFasta:
             f"The maximum is {MAX_NT:,} nt."
         )
 
-    if len(ambiguous) / n > MAX_AMBIGUOUS_FRACTION:
+    if len(ambiguous) / n > MAX_MIXED_FRACTION:
         raise FastaError(
-            f"{_share(len(ambiguous), n)} are ambiguous. "
-            "The sequencing quality is too low."
+            f"Too many mixed bases ({_pct(len(ambiguous) / n)}%), "
+            "sample may be contaminated or low quality."
         )
 
     return ParsedFasta(id=seq_id, sequence=sequence, ambiguous=tuple(ambiguous))
