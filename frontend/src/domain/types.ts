@@ -1,14 +1,12 @@
 /**
  * The analysis contract.
  *
- * This is the exact shape the FastAPI backend will return from
- * `POST /analyze`. The frontend reads `src/data/demo-response.ts`, which is
- * typed against these interfaces, so swapping hardcoded data for a real call
- * is one `fetch` and no component changes.
+ * This is the exact shape the FastAPI backend returns from `POST /analyze`
+ * (backend/app/pipeline/analyze.py). The page opens on
+ * `src/data/demo-response.ts`, a saved backend response of the same shape.
  *
  * Nothing in here is computed in the browser. Scores, levels and
- * contributions all arrive from the server; `scoring.ts` mirrors the server's
- * threshold logic only so the UI can label a score without a round trip.
+ * contributions all arrive from the server.
  */
 
 /** HIVdb resistance categories, least to most resistant. */
@@ -119,25 +117,4 @@ export interface AnalysisResponse {
   unsupportedDrugs: UnsupportedDrug[];
   /** Non-fatal notes: trimmed overhang, ambiguity found, coverage gaps. */
   warnings: string[];
-}
-
-/* -------------------------------------------------------------------------- */
-/*  Rule set file                                                             */
-/* -------------------------------------------------------------------------- */
-
-/** Shape of `rules.json`. The scorer iterates over this, never a hardcoded list. */
-export interface RuleSet {
-  name: string;
-  version: string;
-  provenance: RuleSetInfo['provenance'];
-  thresholds: { level: ResistanceLevel; min: number }[];
-  drugs: { id: string; name: string; drugClass: DrugClass }[];
-  rules: {
-    mutation: string;
-    gene: 'RT';
-    /** Penalty per drug id. A drug absent from this map scores 0. */
-    penalties: Record<string, number>;
-    note?: string;
-  }[];
-  unsupportedDrugs: UnsupportedDrug[];
 }

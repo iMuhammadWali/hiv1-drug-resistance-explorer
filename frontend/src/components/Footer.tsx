@@ -17,7 +17,7 @@ export function Footer({data}: {data: AnalysisResponse}) {
       <VStack maxWidth={380} gap={2}>
         <Text as="p" size="sm">
           <Text weight="bold" size="sm">Left deliberately out.</Text>
-          {' The full Stanford HIVdb drug catalog, protease and integrase genes, and any clinical or treatment recommendation. Scores come from a versioned HIVdb 9.x subset of penalty rules.'}
+          {` The full Stanford HIVdb drug catalog, protease and integrase genes, and any clinical or treatment recommendation. Scores come from the ${ruleSet.name} ${ruleSet.version} penalty rules for the drugs listed.`}
           {isPlaceholder
             ? ` The penalty values are ${ruleSet.provenance}: they have not yet been transcribed from the published tables, so no score here is a published result.`
             : ''}

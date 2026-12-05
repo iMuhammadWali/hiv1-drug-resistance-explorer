@@ -2,8 +2,7 @@
  * The one seam between this UI and the backend.
  *
  * To wire the backend, set `VITE_API_URL` (for example in `.env.local`:
- * `VITE_API_URL=http://localhost:8000`). Nothing else in the UI changes: the
- * request below is already written, and the page only ever sees an
+ * `VITE_API_URL=http://localhost:8000`). The page only ever sees an
  * `AnalysisResponse`.
  *
  * Contract:   POST {VITE_API_URL}/analyze
@@ -11,10 +10,14 @@
  *             200     AnalysisResponse   (see src/domain/types.ts)
  *             4xx     { "detail": "<message the user can read>" }
  *
- * Until a backend exists, an empty input runs the bundled demo sample, and a
- * pasted sequence is validated here and then refused with a plain statement
- * that no backend is connected. The UI never fakes a result for input it
- * cannot actually analyse.
+ * The backend decides what is valid (characters, mixed bases, length, QC) and
+ * its `detail` is shown exactly as sent. The browser only checks what it must
+ * before sending: something was given, it is text, and it is under the
+ * backend's 1 MB limit.
+ *
+ * Without a backend, an empty input runs the bundled demo response (a saved
+ * real backend result) and any pasted sequence is refused with a plain
+ * statement that no backend is connected. The UI never fakes a result.
  */
 
 import { demoResponse } from '../data/demo-response';
@@ -25,8 +28,8 @@ const API_URL: string | undefined = import.meta.env.VITE_API_URL;
 /** True once a backend is configured. The UI uses it for honest copy. */
 export const hasBackend = Boolean(API_URL);
 
-/** The shortest read that can cover any RT codons worth scoring. */
-const MIN_NT = 300;
+/** The backend refuses request bodies larger than this (backend/app/main.py). */
+const MAX_BODY_BYTES = 1_000_000;
 
 export type AnalyzeErrorKind = 'invalid-input' | 'no-backend' | 'server';
 
@@ -39,68 +42,28 @@ export class AnalyzeError extends Error {
   }
 }
 
-export interface ParsedFasta {
-  id: string;
-  sequence: string;
-}
-
 /**
- * Validate FASTA text the way the backend will, so a mistake is caught before
- * a round trip. The rules mirror the project's stated policy: one record, plain
- * nucleotides, and mixed bases rejected rather than guessed.
+ * The light checks done before sending. Everything else is the backend's call.
+ * Throws an `invalid-input` AnalyzeError; returns nothing when the text may go.
  */
-export function parseFasta(text: string): ParsedFasta {
-  const lines = text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
-
-  const headers = lines.filter((l) => l.startsWith('>'));
-  if (headers.length > 1) {
+export function checkInput(text: string): void {
+  if (text.trim().length === 0) {
     throw new AnalyzeError(
       'invalid-input',
-      `Found ${headers.length} sequences. Paste one sequence at a time.`,
+      'No sequence found. Paste or upload a FASTA file.',
     );
   }
-
-  const id = headers[0]?.slice(1).trim().split(/\s+/)[0] || 'pasted_sequence';
-  const sequence = lines
-    .filter((l) => !l.startsWith('>'))
-    .join('')
-    .toUpperCase();
-
-  if (sequence.length === 0) {
+  // NUL or undecodable bytes mean a binary file was read as text.
+  if (text.includes('\u0000') || text.includes('\uFFFD')) {
     throw new AnalyzeError(
       'invalid-input',
-      'No sequence found. Paste FASTA text or choose a FASTA file.',
+      'This does not look like a text file. Upload a FASTA file.',
     );
   }
-
-  const bad = sequence.search(/[^ACGTRYKMSWBDHVN]/);
-  if (bad !== -1) {
-    throw new AnalyzeError(
-      'invalid-input',
-      `"${sequence[bad]}" at position ${bad + 1} is not a nucleotide. Expected A, C, G or T.`,
-    );
+  const bytes = new TextEncoder().encode(JSON.stringify({ fasta: text })).length;
+  if (bytes > MAX_BODY_BYTES) {
+    throw new AnalyzeError('invalid-input', 'File too large.');
   }
-
-  const mixed = sequence.replace(/[ACGT]/g, '').length;
-  if (mixed > 0) {
-    throw new AnalyzeError(
-      'invalid-input',
-      `${mixed} mixed or ambiguous base${mixed === 1 ? '' : 's'} (such as R, Y or N). ` +
-        'This tool rejects mixed bases rather than guessing them.',
-    );
-  }
-
-  if (sequence.length < MIN_NT) {
-    throw new AnalyzeError(
-      'invalid-input',
-      `Only ${sequence.length} nt. At least ${MIN_NT} nt is needed to cover the RT region.`,
-    );
-  }
-
-  return { id, sequence };
 }
 
 /** Small pause so the loading state is visible on the bundled demo path. */
@@ -111,9 +74,6 @@ export async function analyze(
   signal?: AbortSignal,
 ): Promise<AnalysisResponse> {
   const empty = fasta.trim().length === 0;
-
-  // Validate first, in every mode, so errors read the same either way.
-  if (!empty) parseFasta(fasta);
 
   if (!API_URL) {
     if (empty) {
@@ -128,7 +88,7 @@ export async function analyze(
   }
 
   // With a backend there is no demo shortcut: an empty box is just empty.
-  if (empty) parseFasta(fasta);
+  checkInput(fasta);
 
   let res: Response;
   try {

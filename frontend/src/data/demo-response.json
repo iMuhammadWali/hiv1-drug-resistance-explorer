@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "1.0",
+  "sample": {
+    "id": "patient_001",
+    "lengthNt": 1017,
+    "region": "RT",
+    "codonRange": [
+      1,
+      240
+    ],
+    "ambiguousBases": 0,
+    "alignmentMode": "semi-global",
+    "ambiguityPolicy": "flag",
+    "synthetic": false
+  },
+  "ruleSet": {
+    "name": "HIVDB",
+    "version": "10.2",
+    "provenance": "hivdb-10.2"
+  },
+  "sequence": {
+    "nucleotides": "CCCATTAGCCCTATTGAGACTGTACCAGTAAAATTAAAGCCAGGAATGGATGGCCCAAAAGTTAAACAATGGCCATTGACAGAAGAAAAAATAAAAGCATTAGTAGAAATTTGTACAGAGATGGAAAAGGAAGGGAAAATTTCAAAAATTGGGCCTGAAAATCCATACAATACTCCAGTATTTGCCATAAAGAAAAAAGACAGTACTAAATGGAGAAAATTAGTAGATTTCAGAGAACTTAATAAGAGAACTCAAGACTTCTGGGAAGTTCAATTAGGAATACCACATCCCGCAGGGTTAAAAAAGAAAAAATCAGTAACAGTACTGGATGTGGGTGATGCATATTTTTCAGTTCCCTTAGATGAAGACTTCAGGAAGTATACTGCATTTACCATACCTAGTATAAACAATGAGACACCAGGGATTAGATATCAGTACAATGTGCTTCCACAGGGATGGAAAGGATCACCAGCAATATTCCAAAGTAGCATGACAAAAATCTTAGAGCCTTTTAGAAAACAAAATCCAGACATAGTTATCTGTCAATACGTGGATGATTTGTATGTAGGATCTGACTTAGAAATAGGGCAGCATAGAACAAAAATAGAGGAGCTGAGACAACATCTGTTGAGGTGGGGACTTACCACACCAGACAAAAAACATCAGAAAGAACCTCCATTCCTTTGGATGGGTTATGAACTCCATCCTGATAAATGGACA",
+    "codonOffset": 1
+  },
+  "mutations": [
+    {
+      "id": "Y181C",
+      "gene": "RT",
+      "position": 181,
+      "refAa": "Y",
+      "altAa": "C",
+      "codon": "TGT",
+      "ntIndex": 540
+    },
+    {
+      "id": "M184V",
+      "gene": "RT",
+      "position": 184,
+      "refAa": "M",
+      "altAa": "V",
+      "codon": "GTG",
+      "ntIndex": 549
+    }
+  ],
+  "drugs": [
+    {
+      "id": "3TC",
+      "name": "Lamivudine",
+      "drugClass": "NRTI",
+      "score": 60,
+      "level": "high",
+      "contributions": [
+        {
+          "mutationId": "M184V",
+          "penalty": 60
+        }
+      ]
+    },
+    {
+      "id": "FTC",
+      "name": "Emtricitabine",
+      "drugClass": "NRTI",
+      "score": 60,
+      "level": "high",
+      "contributions": [
+        {
+          "mutationId": "M184V",
+          "penalty": 60
+        }
+      ]
+    },
+    {
+      "id": "TDF",
+      "name": "Tenofovir",
+      "drugClass": "NRTI",
+      "score": -10,
+      "level": "susceptible",
+      "contributions": [
+        {
+          "mutationId": "M184V",
+          "penalty": -10
+        }
+      ]
+    },
+    {
+      "id": "EFV",
+      "name": "Efavirenz",
+      "drugClass": "NNRTI",
+      "score": 30,
+      "level": "intermediate",
+      "contributions": [
+        {
+          "mutationId": "Y181C",
+          "penalty": 30
+        }
+      ]
+    },
+    {
+      "id": "NVP",
+      "name": "Nevirapine",
+      "drugClass": "NNRTI",
+      "score": 60,
+      "level": "high",
+      "contributions": [
+        {
+          "mutationId": "Y181C",
+          "penalty": 60
+        }
+      ]
+    }
+  ],
+  "unsupportedDrugs": [
+    {
+      "id": "ABC",
+      "name": "Abacavir",
+      "drugClass": "NRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "AZT",
+      "name": "Zidovudine",
+      "drugClass": "NRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "D4T",
+      "name": "Stavudine",
+      "drugClass": "NRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "DDI",
+      "name": "Didanosine",
+      "drugClass": "NRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "ISL",
+      "name": "Islatravir",
+      "drugClass": "NRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "DOR",
+      "name": "Doravirine",
+      "drugClass": "NNRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "ETR",
+      "name": "Etravirine",
+      "drugClass": "NNRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "RPV",
+      "name": "Rilpivirine",
+      "drugClass": "NNRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    },
+    {
+      "id": "DPV",
+      "name": "Dapivirine",
+      "drugClass": "NNRTI",
+      "reason": "Outside this project's scope. HIVdb scores it, we do not."
+    }
+  ],
+  "warnings": [
+    "Analysed RT 1-240; 297 nt outside it were trimmed.",
+    "QC passed: 99.2% identity to HXB2, lowest 90% over 20 codons from RT 165."
+  ]
+}
